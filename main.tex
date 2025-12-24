@@ -1,0 +1,52 @@
+% main.tex
+\documentclass[lang=cn,11pt,a4paper]{elegantbook}
+
+% 使用 \includeonly 命令选择性编译特定章节（调试时使用）
+% \includeonly{chapters/chapter1, chapters/chapter2}
+
+% 导入配置
+\input{preamble/packages}
+\input{preamble/commands}
+\input{preamble/settings}
+
+% 文档信息
+\title{运筹与优化讲义}
+%\subtitle{}
+\author{pangticle}
+\institute{南开大学统计与数据科学学院}
+\date{\today}
+\version{1.0}
+%\bioinfo{自定义}{信息}
+\extrainfo{适用于南开大学运筹与优化（统院）/最优化方法（数院）课程}
+
+% 设置图片路径
+\graphicspath{{figures/}}
+
+% 参考文献
+\addbibresource{references/refs.bib}
+
+\logo{nk_logo.jpeg}
+\cover{cover.jpg}
+\begin{document}
+
+\maketitle
+\frontmatter
+\tableofcontents
+
+% 前言章节
+\include{chapters/preface}
+
+\mainmatter
+% 主章节
+\include{chapters/chapter1}
+\include{chapters/chapter2}
+\include{chapters/chapter3}
+
+% 参考文献
+\printbibliography[heading=bibintoc]
+
+\appendix
+% 附录
+\include{chapters/appendix}
+
+\end{document}
