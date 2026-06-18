@@ -7,3 +7,8 @@
 *.synctex.gz
 *.bcf
 *.run.xml
+
+*.jpeg
+*.jpg
+*.png
+*.pdf

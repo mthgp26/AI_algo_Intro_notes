@@ -1,0 +1,396 @@
+\chapter{凸学习问题}
+
+凸学习问题是一类重要的学习问题，这主要缘于我们能够高效学习的大部分学习问题均属于这一类型。
+
+线性回归(采用平方损失函数)和逻辑回归均属于凸学习问题，事实上它们确实可以高效地进行学习。
+
+我们也遇到过非凸学习问题，例如采用0-1损失函数的半空间学习问题，其在没有可实现性假设的情况下被认为进行学习在计算上比较困难。
+
+一般而言，凸学习问题是指其假设类为凸集、且对于每个样本而言其损失函数均为凸函数的一类学习问题。
+
+介绍一些关于凸性的必要定义以及定义Lipschitz性和光滑度，这些损失函数所具有的额外属性，将有助于实现成功的学习过程。
+
+定义凸学习问题，并展示约束条件(如有界性、Lipschitz性或光滑性)的必要性。
+
+定义这些更为受限的学习问题类别，并证明凸-光滑/Lipschitz-有界问题是可学习的。
+
+将介绍两种学习范式，其能够成功学习所有凸-Lipschitz-有界或凸-光滑-有界的各类学习问题。
+
+将展示如何通过最小化替代损失函数(这些函数为凸函数，而非原来的非凸损失函数)来处理某些非凸学习问题。
+
+替代凸损失函数能够带来高效的解决方案，但也可能会增加所学习预测器的风险。
+
+\section{凸性、Lipschitz性质和光滑度}
+
+\subsection{凸性}
+
+定义(凸集) 在向量空间中，若集合$C$中任意两个向量$u$、$v$的连线均位于$C$内，即对于任意$\alpha \in [0,1]$，均有$\alpha u + (1-\alpha)v \in C$，则该集合$C$称为凸集。
+
+在$\mathbb{R}^2$中，凸集和非凸集的例子如下所示
+
+给定$\alpha \in [0,1]$，点$u$和$v$的组合$\alpha u + (1-\alpha)v$称为凸组合。
+
+定义(凸函数) 设$C$是一个凸集，若对任意$u,v \in C$和$\alpha \in [0,1]$，函数$f: C \to \mathbb{R}$满足
+\[
+f(\alpha u + (1-\alpha)v) \leq \alpha f(u) + (1-\alpha)f(v)
+\]
+则称$f$为凸函数。
+
+简而言之，如果对于任意的$u,v \in C$，函数$f$在点$u$和$v$之间的图像位于连接$f(u)$和$f(v)$所构成的线段下方，则称该函数为凸函数。
+
+函数 $f$ 的上境图为集合
+\[
+\operatorname{epigraph}(f) = \{(x, \beta) : f(x) \leq \beta\}.
+\]
+容易验证，如果一个函数 $f$ 的上境图是一个凸集，则该函数是凸函数；反之亦然。
+
+凸函数的一个重要性质是：
+函数的每个局部极小值也是全局极小值。
+
+设 $B(u, r) = \{v : |v - u| \leq r\}$ 是一个中心为 $u$，半径为 $r$ 的球。
+
+如果存在某个 $r>0$，使得对所有 $v \in B(u, r)$ 都有 $f(v) \geq f(u)$，则称 $f(u)$ 是函数 $f$ 在 $u$ 处的局部极小值。
+
+由此可得，对于任意 $v$（不一定属于 $B$），存在足够小的 $\alpha > 0$，使得 $u + \alpha(v - u) \in B(u, r)$，因此
+\[
+f(u) \leq f(u + \alpha(v - u)).
+\]
+
+如果 $f$ 是凸函数，则有：
+\[
+f(u + \alpha(v - u)) = f(\alpha v + (1-\alpha)u) \leq (1-\alpha)f(u) + \alpha f(v).
+\]
+结合这两个不等式可得：$f(u) \leq f(v)$。
+由于对所有 $v$ 都成立，因此可得 $f(u)$ 是 $f$ 的全局极小值。
+
+凸函数的另一重要性质是：
+对于任意点 $w$，我们都能构造出一条 $f$ 在 $w$ 处的切线，该切线位于 $f$ 下方。
+
+如果 $f$ 可微，则此切线为
+\[
+\ell(u) = f(w) + (\nabla f(w), u - w),
+\]
+其中 $\nabla f(w)$ 为 $f$ 在 $w$ 处的梯度。
+
+也就是说，对于凸且可微的函数，有
+\[
+\forall u, \quad f(u) \geq f(w) + \langle \nabla f(w), u - w \rangle.
+\]
+
+如果 $f$ 是一个标量可微函数，有一种简单的方法可以判断其是否为凸函数。
+
+\textbf{定理} 设 $f: \mathbb{R} \to \mathbb{R}$ 是一个标量二阶可微函数，且 $f'$，$f''$ 分别为其一阶和二阶导数，那么以下条件是等价的：
+\begin{itemize}
+    \item $f$ 是凸函数
+    \item $f'$ 是单调非减函数
+    \item $f''$ 非负
+\end{itemize}
+
+凸标量函数与线性函数的复合得到一个凸向量值函数。
+
+定理 设 $f: \mathbb{R}^d \to \mathbb{R}$ 可表示为 $f(w) = g(\langle w, x \rangle + y)$，其中 $x \in \mathbb{R}^d, y \in \mathbb{R}$，$g: \mathbb{R} \to \mathbb{R}$，则 $g$ 的凸性意味着 $f$ 的凸性。
+
+证明：设 $w_1, w_2 \in \mathbb{R}^d$，$\alpha \in [0,1]$，则有
+\begin{align*}
+f(\alpha w_1 + (1-\alpha)w_2) &= g(\alpha \langle w_1, x \rangle + (1-\alpha)\langle w_2, x \rangle + y) \\
+&= g(\alpha(\langle w_1, x \rangle + y) + (1-\alpha)(\langle w_2, x \rangle + y)) \\
+&= g(\alpha f_1(u) + (1-\alpha)f_1(v)) \quad (\text{令 } f_1(w) = \langle w, x \rangle + y) \\
+&\leq \alpha g(f_1(u)) + (1-\alpha)g(f_1(v)) \quad (\text{因 } g \text{ 是凸函数}) \\
+&= \alpha f(w_1) + (1-\alpha)f(w_2).
+\end{align*}
+故 $f$ 是凸函数。
+
+例：
+\begin{itemize}
+    \item 给定 $x \in \mathbb{R}^d, y \in \mathbb{R}$，设 $f: \mathbb{R}^d \to \mathbb{R}$ 定义为 $f(w) = (\langle w, x \rangle - y)^2$，那么 $f$ 是一个凸函数。（$f$ 是凸函数 $g(z)=z^2$ 与线性函数的复合函数）
+    \item 给定 $x \in \mathbb{R}^d, y \in \{\pm 1\}R$，设 $f: \mathbb{R}^d \to \mathbb{R}$ 定义为 $f(w) = \log(1 + \exp(-y\langle w, x \rangle))$，那么 $f$ 是一个凸函数。（$f$ 是凸函数 $g(x)=\log(1+\exp(x))$ 与线性函数的复合函数）
+\end{itemize}
+
+凸函数的最大值函数是凸函数，凸函数具有非负权重的加权和函数也是凸函数。
+
+定理 对于 $i = 1, 2, \cdots, r$，设 $f_i: \mathbb{R}^d \to \mathbb{R}$ 为凸函数，则
+\begin{enumerate}
+    \item[(1)] $g(x) = \max_{i} f_i(x)$
+    \item[(2)] $g(x) = \sum_{i=1}^r w_i f_i(x), w_i > 0$
+\end{enumerate}
+也是凸函数。
+
+证明：(1)
+\begin{align*}
+g(\alpha u + (1-\alpha)v) &= \sum_{i} w_i f_i(\alpha u + (1-\alpha)v) \\
+&\leq \sum_{i} w_i [\alpha f_i(u) + (1-\alpha)f_i(v)] \\
+&= \alpha \sum_{i} w_i f_i(u) + (1-\alpha) \sum_{i} w_i f_i(v) \\
+&= \alpha g(u) + (1-\alpha)g(v).
+\end{align*}
+
+(2) 同理可证。
+
+例 函数 $g(x) = |x|$ 是凸函数。
+（$g(x) = \max\{x, -x\}$，且函数 $f_1(x)=x$ 和 $f_2(x)=-x$ 都是凸函数）
+
+\subsection{Lipschitz性}
+
+下面的 Lipschitz 性定义是基于 $\mathbb{R}^d$ 上的欧几里得范数，也可以用其他任何范数来定义 Lipschitz 性。
+
+定义 (Lipschitz性) 设 $C \subset \mathbb{R}^d$，函数 $f: \mathbb{R}^d \to \mathbb{R}^k$ 在 $C$ 上是 $\rho$-Lipschitz 的当且仅当对任意 $w_1, w_2 \in C$，有
+\[
+\|f(w_1) - f(w_2)\| \leq \rho \|w_1 - w_2\|.
+\]
+
+
+直观上，Lipschitz函数不会变化过快。
+
+如果 $f: \mathbb{R} \to \mathbb{R}$ 是可微的，则由中值定理有
+\[
+f(w_1) - f(w_2) = f'(u)(w_1 - w_2)
+\]
+其中 $u$ 是 $w_1$ 和 $w_2$ 之间的某个点。
+
+由此可知，如果 $f$ 的导数在所有点处的绝对值均不超过 $\rho$，则该函数是 $\rho$-Lipschitz函数。
+
+例 函数 $f(x) = |x|$ 在实数集上是 $1$-Lipschitz 函数。
+（对于任意 $x_1, x_2$，
+\[
+|x_1| - |x_2| = |x_1 - x_2 + x_2| - |x_2| \leq |x_1 - x_2| + |x_2| - |x_2| = |x_1 - x_2|.
+\]
+由于该不等式对 $x_1$ 和 $x_2$ 以及 $x_2$ 和 $x_1$ 都成立，因此有 $||x_1| - |x_2|| \leq |x_1 - x_2|$）
+
+例 函数 $f(x) = \log(1+\exp(x))$ 在 $\mathbb{R}$ 上是 $1$-Lipschitz 函数。
+（注意到 $|f'(x)| = \left|\frac{\exp(x)}{1+\exp(x)}\right| = \left|\frac{1}{\exp(-x)+1}\right| \leq 1$，得证）
+
+例 函数 $f(x) = x^2$ 在实数集 $\mathbb{R}$ 上对任何 $\rho$ 均不满足 $\rho$-Lipschitz条件。
+（取 $x_1 = 0, x_2 = 1+\rho$，则有
+\[
+f(x_2) - f(x_1) = (1+\rho)^2 > \rho(1+\rho) = \rho|x_2 - x_1|.
+\]
+）
+
+然而，该函数在集合 $C = \{x: |x| \leq \rho/2\}$ 上是 $\rho$-Lipschitz函数。
+（对于任意 $x_1, x_2 \in C$，有
+\[
+|x_1^2 - x_2^2| = |x_1 + x_2||x_1 - x_2| \leq 2(\rho/2)|x_1 - x_2| = \rho|x_1 - x_2|.
+\]
+）
+
+例 线性函数 $f: \mathbb{R}^d \to \mathbb{R}$ 定义为 $f(w) = \langle v, w \rangle + b$ 是 $\|v\|$-Lipschitz函数，其中 $v \in \mathbb{R}^d$。
+（由 Cauchy-Schwartz 不等式有
+\[
+|f(w_1) - f(w_2)| = |\langle v, w_1 - w_2 \rangle| \leq \|v\| \|w_1 - w_2\|.
+\]
+）
+
+Lipschitz函数的复合函数保持Lipschitz性质。
+
+定理 设 $f(x) = g_1(g_2(x))$，其中 $g_1$ 为 $\rho_1$-Lipschitz 函数，$g_2$ 为 $\rho_2$-Lipschitz 函数，则 $f$ 是 $(\rho_1\rho_2)$-Lipschitz函数。如果 $g_2$ 为线性函数，即 $g_2(v) = \langle v, x \rangle + b$，其中 $v \in \mathbb{R}^d, b \in \mathbb{R}$，则 $f$ 是 $(\rho_1\|v\|)$-Lipschitz函数。
+
+证明：
+\begin{align*}
+|f(w_1) - f(w_2)| &= |g_1(g_2(w_1)) - g_1(g_2(w_2))| \\
+&\leq \rho_1 \|g_2(w_1) - g_2(w_2)\| \\
+&\leq \rho_1 \rho_2 \|w_1 - w_2\|.
+\end{align*}
+
+\subsection{光滑性}
+
+
+光滑函数的定义依赖于梯度这一概念。
+
+定义 (光滑性) 一个可微函数 $f: \mathbb{R}^d \to \mathbb{R}$ 是 $\beta$-光滑函数，如果其梯度是 $\beta$-Lipschitz 的，即对所有 $v, w$ 满足
+\[
+\|\nabla f(v) - \nabla f(w)\| \leq \beta \|v - w\|.
+\]
+可以证明，光滑性意味着对于所有 $v, w$ 有
+\begin{equation}
+f(v) \leq f(w) + \langle \nabla f(w), v - w \rangle + \frac{\beta}{2} \|v - w\|^2. \tag{1}
+\end{equation}
+函数 $f$ 的凸性意味着 $f(v) \geq f(w) + \langle \nabla f(w), v - w \rangle$，当函数既具有凸性又具有光滑性时，便同时拥有了关于该函数与其一阶近似值之间差值的上下界。
+
+在 (1) 式的右端令 $v = w - \frac{1}{\beta} \nabla f(w)$，可得
+\[
+\frac{1}{2\beta} \|\nabla f(w)\|^2 \leq f(w) - f(v).
+\]
+如果我们进一步假设对于所有 $v$，$f(v) > 0$，则可以得出光滑性意味着以下结论：
+\begin{equation}
+\|\nabla f(w)\|^2 \leq 2\beta f(w). \tag{2}
+\end{equation}
+满足此性质的函数称为自有界函数。
+
+例 函数 $f(x) = \log(1+\exp(x))$ 是 $(1/4)$-光滑函数。
+(由 $f'(x) = 1/(1+\exp(-x))$，有
+\[
+|f''(x)| = \frac{\exp(-x)}{(1+\exp(-x))^2} = \frac{1}{(1+\exp(-x))(1+\exp(x))} \leq 1/4.
+\]
+故 $f'(x)$ 是 $(1/4)$-Lipschitz 函数。由于该函数为非负函数，(2) 也成立。)
+
+光滑标量函数与线性函数的复合函数仍保持光滑性。
+
+定理 设 $f(w) = g(\langle w, x \rangle + b)$，其中 $g: \mathbb{R} \to \mathbb{R}$ 是 $\beta$-光滑函数，$x \in \mathbb{R}^d, b \in \mathbb{R}$，则 $f$ 是 $(\beta \|x\|^2)$-光滑函数。
+
+证明：根据链式法则有 $\nabla f(w) = g'(\langle w, x \rangle + b)x$，其中 $g'$ 是 $g$ 的导数，利用 $g$ 的光滑性以及柯西-施瓦茨不等式，可得
+\begin{align*}
+f(v) &= g(\langle v, x \rangle + b) \\
+&\leq g(\langle w, x \rangle + b) + g'(\langle w, x \rangle + b)\langle v - w, x \rangle + \frac{\beta}{2} (\langle v - w, x \rangle)^2 \\
+&\leq g(\langle w, x \rangle + b) + g'(\langle w, x \rangle + b)\langle v - w, x \rangle + \frac{\beta}{2} (\|v - w\| \|x\|)^2 \\
+&= f(w) + \langle \nabla f(w), v - w \rangle + \frac{\beta \|x\|^2}{2} \|v - w\|^2.
+\end{align*}
+
+
+\section{凸学习问题}
+
+在学习的一般定义中，有假设类 $\mathcal{H}$、样本集 $Z$ 以及损失函数 $\ell: \mathcal{H} \times Z \to \mathbb{R}_+$。
+
+到目前为止，我们主要考虑 $Z$ 为实例空间与目标空间直积的形式，即 $Z = X \times Y$，而 $\mathcal{H}$ 则是从 $Y$ 到 $X$ 的函数集合。
+
+在这一部分，我们考虑 $\mathcal{H}$ 为欧几里得空间 $\mathbb{R}^d$ 的子集，即每个假设都可以由某个实值向量 $w$ 来表示。
+
+定义 (凸学习问题) 学习问题 $(\mathcal{H}, Z, \ell)$ 被称为凸学习问题，当且仅当假设类 $\mathcal{H}$ 是一个凸集，且对于所有 $z \in Z$，损失函数 $\ell(\cdot, z)$ 是一个凸函数。
+
+(注：对于任何 $z \in Z$，$\ell(\cdot, z)$ 表示由 $f: \mathcal{H} \to \mathbb{R}$ 定义的函数 $f(w) = \ell(w, z)$)
+
+例 对于任意 $x \in \mathbb{R}^d$ 和 $y \in \mathbb{R}$，设 $f(w) = (\langle w, x \rangle - y)^2$，则 $f$ 是 $2\|x\|^2$-光滑函数。
+
+例 对于任意 $x \in \mathbb{R}^d$ 和 $y \in \{\pm 1\}$，设 $f(w) = \log(1 + \exp(-y\langle w, x \rangle))$，则 $f$ 是 $(\|x\|^2/4)$-光滑函数。
+
+(采用平方损失的线性回归)
+线性回归是一种用于建模某些“解释性”变量与某些实值结果之间关系的工具。域集 $X$ 是 $\mathbb{R}^d$ 的一个子集，标签集 $Y$ 是实数集。
+
+目标是学习一个能够准确拟合变量之间关系的线性函数 $h: \mathbb{R}^d \to \mathbb{R}$。
+
+假设类为齐次线性函数集 $\mathcal{H} = \{x \mapsto \langle w, x \rangle, w \in \mathbb{R}^d \}$，并采用平方损失函数。
+
+可以通过以下方式将此学习问题等价地建模为一个凸学习问题。
+
+每个线性函数可由向量 $w \in \mathbb{R}^d$ 参数化。因此，我们可以定义 $\mathcal{H}$ 为所有此类参数的集合，即 $\mathcal{H} = \mathbb{R}^d$。
+
+$Z = X \times Y = \mathbb{R}^d \times d = \mathbb{R}^{d+1}$，损失函数为 $\ell(w, (x, y)) = ((w, x) - y)^2$。
+
+集合 $\mathcal{H}$ 是一个凸集，损失函数对其第一个参数也是凸函数。
+
+定理 若 $\ell$ 为凸损失函数，假设类 $\mathcal{H}$ 为凸集，则 $\mathrm{ERM}_{\mathcal{H}}$ 问题（即在 $\mathcal{H}$ 上最小化经验损失）是一个凸优化问题（即在凸集上最小化凸函数的问题）。
+
+证明：$\mathrm{ERM}_{\mathcal{H}}$ 问题为：
+\[
+\min_{w \in \mathcal{H}} L_S(w),
+\]
+由于对于样本 $z_1, z_2, \cdots, z_m$，对于任意 $w$，
+$L_S(w) = \frac{1}{m} \sum_{i=1}^m \ell(w, z_i)$ 是一个凸函数。因此，$\mathrm{ERM}$ 规则是在一个凸集上最小化凸函数的问题。
+
+此类问题可通过通用的优化算法高效地得到解决。
+
+后面的章节将介绍一种非常简便的算法，用于对凸函数进行最小化处理。
+
+\subsection{凸学习问题的可学习性}
+
+在许多情况下，对凸学习问题实施ERM规则可以高效实现。但凸性是否是学习问题可学习性的充分条件？
+
+$d$维的半空间是可学习的；此外，借助离散化技巧，如果学习问题涉及$d$个参数，那么它是可学习的，且其样本复杂度与$d$相关。
+
+那么，是否所有$\mathbb{R}^d$上的凸学习问题都是可学习的呢？
+
+随后的示例表明，答案是否定的，即便$d$值较低也是如此。
+
+并非所有$\mathbb{R}^d$上的凸学习问题都是可学习的。正如我们稍后将会展示的，在某些额外的限制性条件下（这些条件在许多实际场景中均成立），凸学习问题是可以学习的。
+
+例 (线性回归的不可学习性) 设 $\mathcal{H} = \mathbb{R}$ 是平方损失：$l((w,x),y) = ((w,x) - y)^2$，$A$为任意确定性算法。
+
+(反证法) 假设$A$针对此问题是一个成功的PAC学习器。即存在一个函数$m(\cdot,\cdot)$，使得对于任意分布$D$和任意$\epsilon, \delta$，如果$A$接收到一个规模为$m = m(\epsilon, \delta)$的样本训练集$S$，则它应能以至少$1-\delta$的概率输出某个$\hat{w}$。
+
+选择 $\epsilon = 1/100$, $\delta = 1/2$, $m \ge m(\epsilon, \delta)$，$\mu = \frac{2m}{8}$。
+
+我们将定义两种分布，并证明$A$很可能至少会在这两种分布之一上失败。
+
+第一种分布 $D_1$ 由两个样本点支撑，即 $z_1 = (1, 0)$ 和 $z_2 = (\mu, -1)$，其中第一个样本点的概率为 $\mu$，而第二个样本点的概率为 $1-\mu$。
+
+第二种分布 $D_2$ 则完全由样本 $z_2$ 支撑。
+
+注意到对于这两种分布情况，样本训练集中所有样本均为第二个样本点的可能性至少为：$(1-\mu)^m \ge e^{-2\mu m} = 0.99$。
+
+因此，算法$A$在接收到包含$m$个样本组成的训练集后（注：其中每个样本都是$(1, -1)$），算法$A$输出某个$\hat{w}$。
+
+若 $\hat{w} < -1/(2\mu)$，我们将分布设定为 $D_1$。
+则有 $L_{D_1}(\hat{w}) \ge \mu (\hat{w})^2 - L_{D_1}(0) \ge 1/(4\mu) - (1-\mu) > \epsilon$。
+
+因此，算法$A$在$D_1$上会失效。
+
+如果 $\hat{w} \ge -1/(2\mu)$，我们将分布设定为 $D_2$。
+则有 $L_{D_2}(\hat{w}) - \min_w L_{D_2}(w) \ge (-1/2+1)^2 - 0 > \epsilon$。
+
+因此，算法$A$在$D_2$上也会失效。
+
+综上所述，我们已经证明对于任意算法$A$均存在一种分布，使得$A$在该分布上无效，这意味着该问题并非PAC可学习的。
+
+解决这一问题的可能方法之一是在假设类上添加另一项约束条件。
+
+除了凸性要求外，我们还要求 $\mathcal{H}$ 具备有界性，即对于某个预先定义的标量 $B$，所有属于 $\mathcal{H}$ 的假设 $w$ 都满足 $\|w\| \le B$。
+
+有界性和凸性仍然不能保证学习问题的可学习性，如下例所示。
+
+例 如前例所述，考虑一个具有平方损失的回归问题，但这次令 $\mathcal{H} = \{w : \|w\| \le 1\} \subset \mathbb{R}$ 是一个有界的假设类。不难验证 $\mathcal{H}$ 是凸集。除了此处两个分布 $D_1$、$D_2$ 分别由 $z_1 = (\frac{1}{\mu}, 0)$, $z_2 = (1, -1)$ 支撑外，其它构造和论证方法以及参数的取法与前例相同。
+
+这个例子表明，对于学习问题，我们需要做出额外的假设。
+
+解决方案在于损失函数的Lipschitz性质或光滑性。
+
+这促使我们定义了两类学习问题：
+\begin{itemize}
+    \item 凸Lipschitz有界学习问题
+    \item 凸光滑有界学习问题
+\end{itemize}
+
+
+定义(凸Lipschitz有界学习问题)：如果满足以下两个条件，则学习问题$(\mathcal{H}, Z, \ell)$被称为具有参数$\rho$和$B$的凸Lipschitz有界学习问题：
+\begin{itemize}
+    \item 假设类$\mathcal{H}$是一个凸集，且对所有$w \in \mathcal{H}$，有$\|w\| \leq B$。
+    \item 对于所有$z \in Z$，损失函数$\ell(\cdot, z)$是凸函数且为$\rho$-Lipschitz函数。
+\end{itemize}
+
+例 设$X = \{x \in \mathbb{R}^d : \|x\| \leq \rho\}$，$Y = \mathbb{R}$，$\mathcal{H} = \{w \in \mathbb{R}^d : \|w\| \leq B\}$，且损失函数为$\ell(w, (x, y)) = |(w, x) - y|$。这对应于一个带有绝对值损失的回归问题，其中我们假设样本位于半径为$\rho$的球内，且预测函数为由向量$w$定义的齐次线性函数，其范数被限制在$B$之内。由此得出的学习问题是具有参数$\rho$和$B$的凸Lipschitz有界学习问题。
+
+定义(凸光滑有界学习问题) 学习问题$(\mathcal{H}, Z, \ell)$称为凸光滑有界学习问题，若满足以下条件：
+\begin{itemize}
+    \item 假设类$\mathcal{H}$是一个凸集，且对所有$w \in \mathcal{H}$，有$\|w\| \leq B$。
+    \item 对于所有$z \in Z$，损失函数$\ell(\cdot, z)$是凸非负函数，并且是$\beta$-光滑函数。
+\end{itemize}
+
+注：要求损失函数为非负函数是为了确保损失函数具有自有界性。
+例 设$X = \{x \in \mathbb{R}^d : \|x\| \leq \beta/2\}$，$Y = \mathbb{R}$，$\mathcal{H} = \{w \in \mathbb{R}^d : \|w\| \leq B\}$，且损失函数为$\ell(w, (x, y)) = ((w, x) - y)^2$。这对应于一个采用平方损失函数的回归问题，其中假设样本位于半径为$\beta/2$的球内，且预测函数为由向量$w$定义的齐次线性函数，其范数被限制在$B$之内。那么，由此产生的学习问题是具有参数$\beta$和$B$的凸光滑有界学习问题。
+
+这两类学习问题都是可学习的。也就是说，损失函数所具有的凸性、有界性以及Lipschitz性或光滑性等特性足以保证其可学习性。将在后续章节中引入能够成功学习这些问题的算法。
+
+\section{替代损失函数}
+
+正如所述，凸学习问题可以得到有效解决。然而，在许多情况下，损失函数并非凸函数，尤其是实施期望风险最小化法则的难度较大。例如，考虑在$0-1$损失函数下学习半空间假设类的学习问题，即$\ell^{0-1}(w, (x, y)) = \mathbb{I}_{y f_{w}(x) \leq 0} = \mathbb{I}_{y(w, x) \leq 0}$。这一损失函数相对于$w$而言并非凸函数，而且在尝试以该损失函数为基础来最小化经验风险时，我们可能会遇到局部极小值。
+
+在没有可实现性假设情形下以$0-1$损失函数求解ERM问题是NP-hard问题。为了规避这种计算困难，一种流行的方法是通过对非凸损失函数施加上限并用一个凸替代损失函数来替代它。凸替代损失函数的要求如下：
+\begin{itemize}
+    \item 它应为凸函数。
+    \item 它应为原来损失函数的一个上界。
+\end{itemize}
+
+例如，在学习半空间假设类的背景下，我们可以定义所谓的合页损失函数作为$0-1$损失函数的一个凸替代损失函数：$\ell^{\text{hinge}}(w, (x, y)) = \max(0, 1 - y(w, x))$。显然，对于所有$w$和所有$(x, y)$，有$\ell^{0-1}(w, (x, y)) \leq \ell^{\text{hinge}}(w, (x, y))$。此外，合页损失函数为凸函数。因此，合页损失函数满足作为$0-1$损失函数的凸替代损失函数的要求。
+
+一旦定义了凸替代损失函数，就可以根据它来学习原来的学习问题。
+
+合页损失函数学习器的泛化误差具有以下形式
+\[ L_{D}^{hinge}(A(S)) \leq \min_{w \in \mathcal{H}} L_{D}^{hinge}(w) + \epsilon, \]
+其中 $ L_{D}^{hinge}(w) = \mathbb{E}_{(x,y) \sim D}[\ell^{hinge}(w, (x, y))] $。
+
+由替代性质，可以将左侧的下界估计为 $ L_{D}^{0-1}(A(S)) $，从而得到
+\[ L_{D}^{0-1}(A(S)) \leq \min_{w \in \mathcal{H}} L_{D}^{hinge}(w) + \epsilon. \]
+
+我们可以进一步将上界重写如下：
+\[ L_{D}^{0-1}(A(S)) \leq \min_{w \in \mathcal{H}} L_{D}^{0-1}(w) + \left( \min_{w \in \mathcal{H}} L_{D}^{hinge}(w) - \min_{w \in \mathcal{H}} L_{D}^{0-1}(w) \right) + \epsilon. \]
+也就是说，学习得到的预测器的0-1误差上界被三个项控制：
+
+$\bullet$ 逼近误差：
+这是项 $ \min_{w \in \mathcal{H}} L_{D}^{0-1}(w) $，用于衡量假设类在该分布上的表现。
+
+$\bullet$ 估计误差：
+这是由于我们仅获得训练集而无法观测分布D所导致的误差。
+
+$\bullet$ 优化误差：
+这是项 $ \left( \min_{w \in \mathcal{H}} L_{D}^{hinge}(w) - \min_{w \in \mathcal{H}} L_{D}^{0-1}(w) \right) $
+用于衡量相对于替代损失函数的逼近误差与相对于原始损失函数的逼近误差之间的差异。
+优化误差源于我们未能针对原始损失函数最小化训练损失。
+该误差的大小取决于数据的具体分布以及所使用的具体替代损失函数。
+
