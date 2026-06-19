@@ -1,186 +1,144 @@
 \chapter{偏差与复杂度的权衡}
 
-% 第2张图内容：搜索空间的限制
 在前面的章节中，我们曾看到，如果不加小心的话，训练数据可能会误导学习器，从而导致过拟合现象。为了克服这一问题，我们将对搜索空间进行限制，将其限定于某些假设类$\mathcal{H}$中。这些假设类可以被视为反映了学习器对任务所具备的某些先验知识：即相信该假设类中的某个成员模型对于该任务而言属于低误差模型。
 
-% 第3张图内容：先验知识的必要性
 例如，在我们关于木瓜是否好吃问题的研究中，基于我们对其他水果的先前经验，我们可能假设色彩-软度平面上的某些矩形区域能够（至少大致上）预测木瓜是否好吃。这种先验知识对于学习的成功是否真的必不可少？是否存在某种普适型学习器，即对于某一特定任务而言，该学习器并无任何先验知识，且随时能够接受任何任务的挑战？
 
-% 第4张图内容：具体学习任务的定义
-一个具体的学习任务被定义为一个未知的分布$\mathcal{D}$作用于$X\times Y$上，其中学习器的目标是找到一个预测器$h:X\rightarrow Y$，其风险$L_{\mathcal{D}}(h)$需足够小。因此问题就在于是否存在一个学习算法$A$以及一个规模为$m$的训练集，使得对于任何分布$\mathcal{D}$，如果$A$接收到了来自$\mathcal{D}$的$m$个独立同分布的数据样本，那么学习算法$A$都能有很大几率输出一个风险较低的预测器$h$。
+一个具体的学习任务被定义为一个未知的分布$\mathcal{D}$作用于$X \times Y$上，其中学习器的目标是找到一个预测器$h: X \to Y$，其风险$L_{\mathcal{D}}(h)$需足够小。因此问题就在于是否存在一个学习算法$A$以及一个规模为$m$的训练集，使得对于任何分布$\mathcal{D}$，如果$A$接收到了来自$\mathcal{D}$的$m$个独立同分布的数据样本，那么学习算法$A$都能有很大几率输出一个风险较低的预测器$h$。
 
-% 第5张图内容：没有免费午餐定理
 我们在本章第一部分正式探讨这一问题。没有免费午餐定理表明并不存在这样的通用学习器。更确切地说，该定理指出，对于二元分类预测任务而言，对于每一个学习器都存在一个分布，在该分布上该学习器都会遭遇失败。我们称学习器失败的条件是：在从该分布接收独立同分布样本时其输出的假设很可能具有较大的风险，而与此同时，还存在另一学习器能够在相同分布下输出风险较小的假设。
 
-% 第6张图内容：先验知识的必要性
-换言之，该定理表明，没有任何学习器能够在所有可学习的任务上均取得成功。每个学习器都存在着在某些任务上学习失败而其他学习器却能学习成功的现象。因此，在处理由某个分布$\mathcal{D}$定义的特定学习问题时，我们应先具有关于分布$\mathcal{D}$的一些先验知识。其中一种先验知识是$\mathcal{D}$来自某个特定的参数分布族。
-
-% 第7张图内容：先验知识的其他形式
-另一种关于$\mathcal{D}$的先验知识是存在某个预定义假设类$\mathcal{H}$中的$h$，使得$L_{\mathcal{D}}(h)=0$（定义PAC可学习模型时的可实现性假设）。关于$\mathcal{D}$的一种较为宽松的先验知识是假设$\min\limits_{h\in\mathcal{H}}L_{\mathcal{D}}(h)$很小。从某种意义上讲，对$\mathcal{D}$的这一较弱假设是使用不可知PAC可学习模型的先决条件，其中我们要求输出假设的风险不会比$\min\limits_{h\in\mathcal{H}}L_{\mathcal{D}}(h)$大太多。
-
-% 第8张图内容：第一节标题
+换言之，该定理表明，没有任何学习器能够在所有可学习的任务上均取得成功。每个学习器都存在着在某些任务上学习失败而其他学习器却能学习成功的现象。因此，在处理由某个分布$\mathcal{D}$定义的特定学习问题时，我们应先具有关于分布$\mathcal{D}$的一些先验知识。其中一种先验知识是$\mathcal{D}$来自某个特定的参数分布族。另一种关于$\mathcal{D}$的先验知识是存在某个预定义假设类$\mathcal{H}$中的$h$，使得$L_{\mathcal{D}}(h) = 0$（定义PAC可学习模型时的可实现性假设）。关于$\mathcal{D}$的一种较为宽松的先验知识是假设$\min_{h \in \mathcal{H}} L_{\mathcal{D}}(h)$很小。从某种意义上讲，对$\mathcal{D}$的这一较弱假设是使用不可知PAC可学习模型的先决条件，其中我们要求输出假设的风险不会比$\min_{h \in \mathcal{H}} L_{\mathcal{D}}(h)$大太多。
 
 \section{没有免费午餐定理}
 
-
-% 第9张图内容：没有免费午餐定理
 \begin{theorem}[没有免费午餐定理]
-设$A$是用于域集$X$采用0-1损失函数的二元分类任务的任何学习算法，训练集规模$m$为任何小于$|X|/2$的数，则存在一个$X\times\{0,1\}$上的概率分布$\mathcal{D}$，使得：
-
-1. 存在一个函数$f:X\rightarrow\{0,1\}$使得$L_{\mathcal{D}}(f)=0$。
-
-2. 在训练样本集$S\sim\mathcal{D}^m$上，以至少$1/7$的概率有$L_{\mathcal{D}}(A(S))\geq 1/8$成立。
+设$A$是用于域集$X$采用0-1损失函数的二元分类任务的任何学习算法，训练集规模$m$为任何小于$|X|/2$的数，则存在一个$X \times \{0,1\}$上的概率分布$\mathcal{D}$，使得：
+\begin{enumerate}
+    \item 存在一个函数$f: X \to \{0,1\}$使得$L_{\mathcal{D}}(f) = 0$。
+    \item 在训练样本集$S \sim \mathcal{D}^m$上，以至少$1/7$的概率有$L_{\mathcal{D}}(A(S)) \geq 1/8$成立。
+\end{enumerate}
 \end{theorem}
 
-% 第10张图内容：定理解释
-该定理指出，对于每一个学习器，都存在一项其会学习失败的任务即便这项任务可以被另一个学习器成功学习。实际上，关于假设类$\mathcal{H}=\{f\}$的ERM学习器就能在此情况下学习成功。更一般地，关于任何包含$f$的有限假设类且其训练样本集规模满足$m\geq 8\log(7|\mathcal{H}|/6)$的ERM学习器都能在此情况下学习成功。
+该定理指出，对于每一个学习器，都存在一项其会学习失败的任务，即便这项任务可以被另一个学习器成功学习。实际上，关于假设类$\mathcal{H} = \{f\}$的ERM学习器就能在此情况下学习成功。更一般地，关于任何包含$f$的有限假设类且其训练样本集规模满足$m \geq 8\log(7|\mathcal{H}|/6)$的ERM学习器都能在此情况下学习成功。
 
+\begin{proof}
+假设$C$是$X$一个大小为$2m$的子集。证明的直观思路是：任何仅观察$C$中半数实例的学习算法都无法获取关于$C$中剩余实例标签的信息。因此，存在某个函数$f$，其与$A(S)$对$C$中未观察到的实例所预测的标签不一致。从$C$到$\{0,1\}$的函数共有$T = 2^{2m}$种可能。将这些函数记为$f_1, f_2, \dots, f_T$。
 
-% 第1张图内容：证明思路
-证明：假设$C$是$X$一个大小为$2m$的子集。证明的直观思路是：任何仅观察$C$中半数实例的学习算法都无法获取关于$C$中剩余实例标签的信息。因此，存在某个函数$f$，其与$A(S)$对$C$中未观察到的实例所预测的标签不一致。从$C$到$\{0,1\}$的函数共有$T=2^{2m}$种可能。将这些函数记为$f_1, f_2, \dots, f_T$。
-
-% 第2张图内容：定义概率分布
-对于每一个这样的函数，设$D_i$是$C\times\{0,1\}$上如下定义的概率分布：
+对于每一个这样的函数，设$\mathcal{D}_i$是$C \times \{0,1\}$上如下定义的概率分布：
 \[
-\mathcal{D}_i(\{x,y\})=\begin{cases}
+\mathcal{D}_i(\{x,y\}) = \begin{cases}
 1/|C| & \text{if } y = f_i(x) \\
 0 & \text{otherwise}
 \end{cases}.
 \]
-即对一个$(x,y)$-对，如果$y=f_i(x)$，则选择此$(x,y)$-对的概率为$1/|C|$；若$y\neq f_i(x)$，则概率为$0$。显然有$L_{D_i}(f_i)=0$。
+即对一个$(x,y)$-对，如果$y = f_i(x)$，则选择此$(x,y)$-对的概率为$1/|C|$；若$y \neq f_i(x)$，则概率为$0$。显然有$L_{\mathcal{D}_i}(f_i) = 0$。
 
-% 第3张图内容：主要证明目标
-我们将证明，对于每一个从$C\times\{0,1\}$接收$m$个训练样本并返回函数$A(S):C\rightarrow\{0,1\}$的算法$A$，都有
+我们将证明，对于每一个从$C \times \{0,1\}$接收$m$个训练样本并返回函数$A(S): C \to \{0,1\}$的算法$A$，都有
 \[
-\max_{i\in[T]} \mathop{\mathbb{E}}_{S\sim\mathcal{D}_i^m}\left[L_{\mathcal{D}_i}(A(S))\right] \geq 1/4.
+\max_{i \in [T]} \mathop{\mathbb{E}}_{S \sim \mathcal{D}_i^m}\left[L_{\mathcal{D}_i}(A(S))\right] \geq 1/4.
 \]
-显然，这意味着对于每一个算法$A'$，若它接收来自$X\times\{0,1\}$的$m$个样本组成的训练集，则存在一个函数$f:X\rightarrow\{0,1\}$以及一个$X\times\{0,1\}$上的分布$\mathcal{D}$，使得$L_{\mathcal{D}}(f)=0$且$\mathop{\mathbb{E}}_{S\sim\mathcal{D}^m}\left[L_{\mathcal{D}}(A'(S))\right]\geq1/4$。
+显然，这意味着对于每一个算法$A'$，若它接收来自$X \times \{0,1\}$的$m$个样本组成的训练集，则存在一个函数$f: X \to \{0,1\}$以及一个$X \times \{0,1\}$上的分布$\mathcal{D}$，使得$L_{\mathcal{D}}(f) = 0$且$\mathop{\mathbb{E}}_{S \sim \mathcal{D}^m}\left[L_{\mathcal{D}}(A'(S))\right] \geq 1/4$。
 
-% 第4张图内容：马尔可夫不等式
-马尔可夫不等式：设$Z$为一个非负随机变量，其期望可以表示为
+下面先推导马尔可夫不等式。设$Z$为一个非负随机变量，其期望可以表示为
 \[
-\mathbb{E}[Z]=\int_{x=0}^{\infty}\mathbb{P}[Z\geq x]dx.
+\mathbb{E}[Z] = \int_{x=0}^{\infty} \mathbb{P}[Z \geq x]\,dx.
 \]
-由于$\mathbb{P}[Z\geq x]$是单调非递增的，我们得到
+由于$\mathbb{P}[Z \geq x]$是单调非递增的，我们得到
 \[
-\forall a\geq 0,\quad \mathbb{E}[Z]\geq\int_{x=0}^{a}\mathbb{P}[Z\geq x]dx\geq\int_{x=0}^{a}\mathbb{P}[Z\geq a]dx=a\,\mathbb{P}[Z\geq a].
+\forall a \geq 0,\quad \mathbb{E}[Z] \geq \int_{x=0}^{a} \mathbb{P}[Z \geq x]\,dx \geq \int_{x=0}^{a} \mathbb{P}[Z \geq a]\,dx = a\,\mathbb{P}[Z \geq a].
 \]
 可得马尔可夫不等式：
 \[
-\forall a\geq 0,\quad \mathbb{P}[Z\geq a]\leq\frac{\mathbb{E}[Z]}{a}.
-\]
-对于取值在$[0,1]$区间内的随机变量，我们可以从马尔可夫不等式推导出以下结论。
-
-% 第5张图内容：引理
-引理：设$Z$为取值于$[0,1]$的随机变量，$\mathbb{E}[Z]=\mu$，则对于任意$a\in(0,1)$有
-\[
-\mathbb{P}[Z>1-a]\geq\frac{\mu-(1-a)}{a}.
-\]
-也意味着对于每一个$a\in(0,1)$有
-\[
-\mathbb{P}[Z>a]\geq\frac{\mu-a}{1-a}\geq\mu-a.
-\]
-证明：设$Y=1-Z$，则$Y$是一个非负随机变量，其期望值为$\mathbb{E}[Y]=1-\mathbb{E}[Z]=1-\mu$，对$Y$用马尔可夫不等式可得：
-\[
-\mathbb{P}[Z\leq 1-a]=\mathbb{P}[1-Z\geq a]=\mathbb{P}[Y\geq a]\leq\frac{\mathbb{E}[Y]}{a}=\frac{1-\mu}{a}.
+\forall a \geq 0,\quad \mathbb{P}[Z \geq a] \leq \frac{\mathbb{E}[Z]}{a}.
 \]
 
-% 第6张图内容：概率下界推导
+\begin{lemma}
+设$Z$为取值于$[0,1]$的随机变量，$\mathbb{E}[Z] = \mu$，则对于任意$a \in (0,1)$有
+\[
+\mathbb{P}[Z > 1-a] \geq \frac{\mu - (1-a)}{a}.
+\]
+也意味着对于每一个$a \in (0,1)$有
+\[
+\mathbb{P}[Z > a] \geq \frac{\mu - a}{1-a} \geq \mu - a.
+\]
+\end{lemma}
+
+\begin{proof}
+设$Y = 1-Z$，则$Y$是一个非负随机变量，其期望值为$\mathbb{E}[Y] = 1 - \mathbb{E}[Z] = 1 - \mu$，对$Y$用马尔可夫不等式可得：
+\[
+\mathbb{P}[Z \leq 1-a] = \mathbb{P}[1-Z \geq a] = \mathbb{P}[Y \geq a] \leq \frac{\mathbb{E}[Y]}{a} = \frac{1-\mu}{a}.
+\]
 因此有
 \[
-\mathbb{P}[Z>1-a]\geq1-\frac{1-\mu}{a}=\frac{a+\mu-1}{a}.
+\mathbb{P}[Z > 1-a] \geq 1 - \frac{1-\mu}{a} = \frac{a + \mu - 1}{a}.
 \]
 也即有
 \[
-\mathbb{P}\left[L_{\mathcal{D}}(A'(S))>\frac{1}{8}\right]\geq\frac{\mathbb{E}\left[L_{\mathcal{D}}(A'(S))\right]-\frac{1}{8}}{1-\frac{1}{8}}\geq\frac{\frac{1}{8}}{\frac{7}{8}}=\frac{1}{7}.
+\mathbb{P}\left[L_{\mathcal{D}}(A'(S)) > \frac{1}{8}\right] \geq \frac{\mathbb{E}\left[L_{\mathcal{D}}(A'(S))\right] - \frac{1}{8}}{1 - \frac{1}{8}} \geq \frac{\frac{1}{8}}{\frac{7}{8}} = \frac{1}{7}.
 \]
+\end{proof}
 
-% 第7张图内容：证明继续
-接下来我们将证明$\max_{i\in[T]}\mathop{\mathbb{E}}_{S\sim\mathcal{D}_i^m}[L_{\mathcal{D}_i}(A(S))]\geq 1/4$。对来自$C$的$m$个样本，共有$k=(2m)^m$种可能的序列，将这些序列分别记为$S_1,S_2,\dots,S_k$。此外，若$S_j=(x_1,x_2,\dots,x_m)$，则我们可将包含$S_j$中实例，并以函数$f_i$标记的序列记为$S_j^i$，即$S_j^i=((x_1,f_i(x_1)),\dots,(x_m,f_i(x_m)))$。若分布为$\mathcal{D}_i$，则学习算法$A$可能接收到的训练集为$S_1^i,S_2^i,\dots,S_k^i$，且所有这些训练集被抽样的概率相同。
+接下来我们将证明$\max_{i \in [T]} \mathop{\mathbb{E}}_{S \sim \mathcal{D}_i^m}[L_{\mathcal{D}_i}(A(S))] \geq 1/4$。对来自$C$的$m$个样本，共有$k = (2m)^m$种可能的序列，将这些序列分别记为$S_1, S_2, \dots, S_k$。此外，若$S_j = (x_1, x_2, \dots, x_m)$，则我们可将包含$S_j$中实例，并以函数$f_i$标记的序列记为$S_j^i$，即$S_j^i = ((x_1, f_i(x_1)), \dots, (x_m, f_i(x_m)))$。若分布为$\mathcal{D}_i$，则学习算法$A$可能接收到的训练集为$S_1^i, S_2^i, \dots, S_k^i$，且所有这些训练集被抽样的概率相同。
 
-% 第8张图内容：期望的表达式
-因此$\underset{S\sim\mathcal{D}_i^m}{\mathrm{E}}\left[L_{\mathcal{D}_i}(A(S))\right]=\frac{1}{k}\sum_{j=1}^{k}L_{\mathcal{D}_i}(A(S_j^i))$。根据"最大值"大于"平均值"，且"平均值"大于"最小值"，我们有
-\[
-\max_{i\in[T]}\frac{1}{k}\sum_{j=1}^{k}L_{\mathcal{D}_i}(A(S_j^i))\geq\frac{1}{T}\sum_{i=1}^{T}\frac{1}{k}\sum_{j=1}^{k}L_{\mathcal{D}_i}(A(S_j^i))
-\]
-\[
-=\frac{1}{k}\sum_{j=1}^{k}\frac{1}{T}\sum_{i=1}^{T}L_{\mathcal{D}_i}(A(S_j^i))
-\]
-\[
-\geq\min_{j\in[k]}\frac{1}{T}\sum_{i=1}^{T}L_{\mathcal{D}_i}(A(S_j^i)).
-\]
+因此$\mathop{\mathbb{E}}_{S \sim \mathcal{D}_i^m}\left[L_{\mathcal{D}_i}(A(S))\right] = \frac{1}{k} \sum_{j=1}^{k} L_{\mathcal{D}_i}(A(S_j^i))$。根据"最大值"大于"平均值"，且"平均值"大于"最小值"，我们有
+\begin{align*}
+\max_{i \in [T]} \frac{1}{k} \sum_{j=1}^{k} L_{\mathcal{D}_i}(A(S_j^i)) &\geq \frac{1}{T} \sum_{i=1}^{T} \frac{1}{k} \sum_{j=1}^{k} L_{\mathcal{D}_i}(A(S_j^i)) \\
+&= \frac{1}{k} \sum_{j=1}^{k} \frac{1}{T} \sum_{i=1}^{T} L_{\mathcal{D}_i}(A(S_j^i)) \\
+&\geq \min_{j \in [k]} \frac{1}{T} \sum_{i=1}^{T} L_{\mathcal{D}_i}(A(S_j^i)).
+\end{align*}
 
-% 第9张图内容：固定j的推导
-固定某个$j\in\{1,2,\dots,k\}$，记$S_j=(x_1,x_2,\dots,x_m)$，并设$v_1,v_2,\dots,v_p$为集合$C$中不包含在$S_j$中的示例。显然，$p\geq m$。因此，对于每一个函数$h:C\to\{0,1\}$，且对于每一个$i$，我们有
-\[
-L_{\mathcal{D}_i}(h)=\frac{1}{2m}\sum_{x\in C}\mathbbm{1}_{[h(x)\neq f_i(x)]}
-\]
-\[
-\geq\frac{1}{2m}\sum_{r=1}^{p}\mathbbm{1}_{[h(v_r)\neq f_i(v_r)]}
-\]
-\[
-\geq\frac{1}{2p}\sum_{r=1}^{p}\mathbbm{1}_{[h(v_r)\neq f_i(v_r)]}.
-\]
+固定某个$j \in \{1,2,\dots,k\}$，记$S_j = (x_1, x_2, \dots, x_m)$，并设$v_1, v_2, \dots, v_p$为集合$C$中不包含在$S_j$中的示例。显然，$p \geq m$。因此，对于每一个函数$h: C \to \{0,1\}$，且对于每一个$i$，我们有
+\begin{align*}
+L_{\mathcal{D}_i}(h) &= \frac{1}{2m} \sum_{x \in C} \mathbbm{1}_{[h(x) \neq f_i(x)]} \\
+&\geq \frac{1}{2m} \sum_{r=1}^{p} \mathbbm{1}_{[h(v_r) \neq f_i(v_r)]} \\
+&\geq \frac{1}{2p} \sum_{r=1}^{p} \mathbbm{1}_{[h(v_r) \neq f_i(v_r)]}.
+\end{align*}
 
-% 第10张图内容：最终推导
 因此
-\[
-\frac{1}{T}\sum_{i=1}^{T}L_{\mathcal{D}_i}\left(A\left(S_j^i\right)\right)\geq\frac{1}{T}\sum_{i=1}^{T}\frac{1}{2p}\sum_{r=1}^{p}\mathbbm{1}_{\left[A\left(S_j^i\right)(v_r)\neq f_i(v_r)\right]}
-\]
-\[
-=\frac{1}{2p}\sum_{r=1}^{p}\frac{1}{T}\sum_{i=1}^{T}\mathbbm{1}_{\left[A\left(S_j^i\right)(v_r)\neq f_i(v_r)\right]}
-\]
-\[
-\geq\frac{1}{2}\cdot\min_{r\in[p]}\frac{1}{T}\sum_{i=1}^{T}\mathbbm{1}_{\left[A\left(S_j^i\right)(v_r)\neq f_i(v_r)\right]}.
-\]
+\begin{align*}
+\frac{1}{T} \sum_{i=1}^{T} L_{\mathcal{D}_i}\left(A\left(S_j^i\right)\right) &\geq \frac{1}{T} \sum_{i=1}^{T} \frac{1}{2p} \sum_{r=1}^{p} \mathbbm{1}_{\left[A\left(S_j^i\right)(v_r) \neq f_i(v_r)\right]} \\
+&= \frac{1}{2p} \sum_{r=1}^{p} \frac{1}{T} \sum_{i=1}^{T} \mathbbm{1}_{\left[A\left(S_j^i\right)(v_r) \neq f_i(v_r)\right]} \\
+&\geq \frac{1}{2} \cdot \min_{r \in [p]} \frac{1}{T} \sum_{i=1}^{T} \mathbbm{1}_{\left[A\left(S_j^i\right)(v_r) \neq f_i(v_r)\right]}.
+\end{align*}
 
-% 第1张图内容：函数配对和指示函数的推导
-固定某个$r\in\{1,2,\cdots,p\}$，可以将函数$f_{1},\cdots,f_{T}$划分为$T/2$个互不相交的配对，其中对于每一对$(f_{i},f_{i^{\prime}})$而言，对于任意$c\in C$，$f_{i}(c)\neq f_{i^{\prime}}(c)$当且仅当$c=v_{r}$。由于对于这样的配对而言，必有$S_{j}^{i}=S_{j}^{i^{\prime}}$，由此可得：
+固定某个$r \in \{1,2,\cdots,p\}$，可以将函数$f_1, \cdots, f_T$划分为$T/2$个互不相交的配对，其中对于每一对$(f_i, f_{i'})$而言，对于任意$c \in C$，$f_i(c) \neq f_{i'}(c)$当且仅当$c = v_r$。由于对于这样的配对而言，必有$S_j^i = S_j^{i'}$，由此可得：
 \[
-\mathbb{1}_{[A(S_{j}^{i})(v_{r})\neq f_{i}(v_{r})]}+\mathbb{1}_{[A(S_{j}^{i^{\prime}})(v_{r})\neq f_{i^{\prime}}(v_{r})]}=1,
+\mathbb{1}_{[A(S_j^i)(v_r) \neq f_i(v_r)]} + \mathbb{1}_{[A(S_j^{i'})(v_r) \neq f_{i'}(v_r)]} = 1,
 \]
 从而有
 \[
-\frac{1}{T}\sum_{i=1}^{T}\mathbb{1}_{[A(S_{j}^{i})(v_{r})\neq f_{i}(v_{r})]}=\frac{1}{2}.
+\frac{1}{T} \sum_{i=1}^{T} \mathbb{1}_{[A(S_j^i)(v_r) \neq f_i(v_r)]} = \frac{1}{2}.
 \]
 
-% 第2张图内容：证明结论
 分别代入上面各式可得
 \[
-\max_{i\in[T]}\mathop{\mathbb{E}}_{S\sim\mathcal{D}_{i}^{m}}[L_{\mathcal{D}_{i}}(A(S))]\geq 1/4.
+\max_{i \in [T]} \mathop{\mathbb{E}}_{S \sim \mathcal{D}_i^m}[L_{\mathcal{D}_i}(A(S))] \geq 1/4.
 \]
 从而完成证明。
+\end{proof}
 
-% 第1张图内容：没有免费午餐定理与先验知识的关系
-"没有免费午餐"定理的结果与对先验知识的需求有何关联？我们考虑一个在由所有从$X\rightarrow\{0,1\}$的函数$f$构成的假设类$\mathcal{H}$上的ERM学习器。这一假设类代表了缺乏先验知识的情况：从域集映射到标签集的所有可能函数都被视为潜在的候选者。根据"没有免费午餐"定理，任何从假设类$\mathcal{H}$中选择其输出的学习算法，尤其是ERM学习器，都将在某些学习任务中遭遇失败。
+"没有免费午餐"定理的结果与对先验知识的需求有何关联？我们考虑一个在由所有从$X \to \{0,1\}$的函数$f$构成的假设类$\mathcal{H}$上的ERM学习器。这一假设类代表了缺乏先验知识的情况：从域集映射到标签集的所有可能函数都被视为潜在的候选者。根据"没有免费午餐"定理，任何从假设类$\mathcal{H}$中选择其输出的学习算法，尤其是ERM学习器，都将在某些学习任务中遭遇失败。因此，这一假设类不具备PAC可学习性，正如以下推论所言。
 
-% 第2张图内容：推论
-因此，这一假设类不具备PAC可学习性，正如以下推论所言。推论：设$X$是一个无限域集，假设类$\mathcal{H}$是所有$X\rightarrow\{0,1\}$的函数的集合，则$\mathcal{H}$不是PAC可学习的。证明：（反证法）设该假设类是PAC可学习的。选取某个$\varepsilon<\frac{1}{8}$和$\delta<\frac{1}{7}$，根据PAC可学习性的定义，必定存在某种学习算法$A$以及一个整数$m=m(\varepsilon,\delta)$，使得对于$X$上的任意数据生成分布，如果存在某个函数$f:X\rightarrow\{0,1\}$，使得$L_{\mathcal{D}}(f)=0$，那么当$A$被应用于由$\mathcal{D}$生成的规模为$m$的独立同分布样本集$S$时，以至少$1-\delta$的概率成立$L_{\mathcal{D}}(A(S))\leq\varepsilon$。
+\begin{corollary}
+设$X$是一个无限域集，假设类$\mathcal{H}$是所有$X \to \{0,1\}$的函数的集合，则$\mathcal{H}$不是PAC可学习的。
+\end{corollary}
 
-% 第3张图内容：矛盾推导
-然而，根据"没有免费午餐"定理，由于$|X|$远大于$2m$，对于每一种学习算法，尤其是算法$A$，都存在一种分布$\mathcal{D}$，以至少$\frac{1}{7}>\delta$的概率使得$L_{\mathcal{D}}(A(S))>\frac{1}{8}>\varepsilon$，这导致了矛盾。
+\begin{proof}
+（反证法）设该假设类是PAC可学习的。选取某个$\varepsilon < \frac{1}{8}$和$\delta < \frac{1}{7}$，根据PAC可学习性的定义，必定存在某种学习算法$A$以及一个整数$m = m(\varepsilon,\delta)$，使得对于$X$上的任意数据生成分布，如果存在某个函数$f: X \to \{0,1\}$，使得$L_{\mathcal{D}}(f) = 0$，那么当$A$被应用于由$\mathcal{D}$生成的规模为$m$的独立同分布样本集$S$时，以至少$1-\delta$的概率成立$L_{\mathcal{D}}(A(S)) \leq \varepsilon$。然而，根据"没有免费午餐"定理，由于$|X|$远大于$2m$，对于每一种学习算法，尤其是算法$A$，都存在一种分布$\mathcal{D}$，以至少$\frac{1}{7} > \delta$的概率使得$L_{\mathcal{D}}(A(S)) > \frac{1}{8} > \varepsilon$，这导致了矛盾。
+\end{proof}
 
-% 第4张图内容：如何避免学习失败
 如何才能避免此类学习失败呢？通过利用对特定学习任务的先验知识，可以规避由"没有免费午餐"定理所预见到的风险，从而避免那些会导致我们在学习该任务时失败的分布。此类先验知识可以通过限制我们的假设类来表达。我们该如何选择一个好的假设类呢？
 
-% 第5张图内容：假设类选择的权衡
 一方面，我们希望这一假设类包含那些完全无误差的假设（在PAC可学习的设定下）或至少该假设类中由假设所能达到的最小误差确实相当小（在不可知PAC可学习设定下）。另一方面，我们刚才已经看到，不能简单地选择最丰富的假设类，即涵盖给定域集内所有函数的假设类。我们将在下一部分讨论这种权衡。
 
-% 第6张图内容：误差分解
-将$\text{ERM}_{\mathcal{H}}$预测器的误差分解为两个部分，设$h_{S}$是一个$\text{ERM}_{\mathcal{H}}$假设，则有
+将$\text{ERM}_{\mathcal{H}}$预测器的误差分解为两个部分，设$h_S$是一个$\text{ERM}_{\mathcal{H}}$假设，则有
 \[
-L_{\mathcal{D}}(h_{S})=\epsilon_{\text{app}}+\epsilon_{\text{est}},\quad\text{其中:}\quad\epsilon_{\text{app}}=\min_{h\in\mathcal{H}}L_{\mathcal{D}}(h),\quad\epsilon_{\text{est}}=L_{\mathcal{D}}(h_{S})-\epsilon_{\text{app}}.
+L_{\mathcal{D}}(h_S) = \epsilon_{\text{app}} + \epsilon_{\text{est}}, \quad\text{其中:}\quad \epsilon_{\text{app}} = \min_{h \in \mathcal{H}} L_{\mathcal{D}}(h), \quad \epsilon_{\text{est}} = L_{\mathcal{D}}(h_S) - \epsilon_{\text{app}}.
 \]
-逼近误差：预测器在假设类中可达到的最小风险。这一项度量了因限制于特定假设类而承担的风险，即所产生的归纳偏置。逼近误差并不依赖于样本规模，而是取决于所选择的假设类。
 
-% 第7张图内容：扩大假设类的影响
-扩大假设类范围可降低逼近误差。在可实现性假设下，逼近误差为零。然而，在不可知PAC可学习的情形下，逼近误差可能较大。估计误差：逼近误差与由ERM预测器所达到的误差之间的差异。估计误差的产生原因在于经验风险（即训练误差）仅是对真实风险的估计，因此预测器通过最小化经验风险只是对预测器最小化真实风险的的近似。
+逼近误差：预测器在假设类中可达到的最小风险。这一项度量了因限制于特定假设类而承担的风险，即所产生的归纳偏置。逼近误差并不依赖于样本规模，而是取决于所选择的假设类。扩大假设类范围可降低逼近误差。在可实现性假设下，逼近误差为零。然而，在不可知PAC可学习的情形下，逼近误差可能较大。
 
-% 第8张图内容：估计质量的因素
-估计的质量取决于训练集的大小以及假设类的规模或复杂性。对于有限假设类而言，估计误差（以对数形式）会随着$|\mathcal{H}|$的增大而增加，同时会随着$m$的增大而减小。可以将$\mathcal{H}$的规模视为衡量其复杂性的指标。
+估计误差：逼近误差与由ERM预测器所达到的误差之间的差异。估计误差的产生原因在于经验风险（即训练误差）仅是对真实风险的估计，因此预测器通过最小化经验风险只是对预测器最小化真实风险的近似。估计的质量取决于训练集的大小以及假设类的规模或复杂性。对于有限假设类而言，估计误差（以对数形式）会随着$|\mathcal{H}|$的增大而增加，同时会随着$m$的增大而减小。可以将$\mathcal{H}$的规模视为衡量其复杂性的指标。
 
-% 第9张图内容：与第8张图内容相同，略过
-
-% 第10张图内容：偏差-复杂度权衡
 由于目标是将总体风险降至最低，我们面临着一个被称为"偏差-复杂度权衡"的取舍问题。一方面，将假设类$\mathcal{H}$选择为一个非常大的假设类可以降低逼近误差，但与此同时也可能增加估计误差，因为非常大的假设类$\mathcal{H}$可能会导致过拟合。另一方面，将假设类$\mathcal{H}$选择为一个非常小的集合则能降低估计误差，但可能增加逼近误差，或者说可能导致欠拟合。
-
