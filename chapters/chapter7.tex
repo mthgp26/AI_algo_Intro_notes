@@ -1,150 +1,88 @@
 \chapter{Boosting方法}
 
-Boosting方法使学习器能够对这一权衡过程进行自如的控制。
+Boosting方法使学习器能够对这一权衡过程进行自如的控制。学习过程始于一个基础类（该类可能具有较大的逼近误差），随着学习的深入，预测器可能所属的类会逐渐变得更加丰富。Boosting方法所解决的第二个问题是学习的计算复杂性。对于一些我们感兴趣的假设类，找到ERM假设的任务可能在计算上不可行。Boosting方法便提供了一种工具，用于集成此类弱假设，以逐渐逼近适用于更大、更难以学习假设类的良好预测器。
 
-学习过程始于一个基础类（该类可能具有较大的逼近误差），随着学习的深入，预测器可能所属的类会逐渐变得更加丰富。
+我们将描述并分析一种实用且有效的Boosting算法：AdaBoost（自适应Boosting算法Adaptive Boosting）。AdaBoost算法输出的是一个由简单假设线性组合而成的假设。AdaBoost依赖于通过集成简单假设类上线预测器而获得的假设族。对于一些我们感兴趣的假设类，找到ERM假设的任务可能在计算上不可行。Boosting方法能够提高弱学习器的准确性。
 
-Boosting方法所解决的第二个问题是学习的计算复杂性。
+直观上，我们可以将弱学习器视为一种算法，它使用简单的"经验法则"来输出一个假设，该假设来自一个易于学习的假设类，且表现仅略优于随机猜测。我们将展示，通过调整一个单一参数，AdaBoost能够帮助我们控制逼近误差与估计误差之间的平衡。AdaBoost展示了一种通用方法，即通过函数集成可以提高线性预测器的表达能力。AdaBoost源于一个理论问题：高效的弱学习器是否可以被"集成"为高效的强学习器。给定一个分布$D$和标记函数$f$，也许存在一种高效可计算的学习算法，其误差只比随机猜测稍好一点？
 
-% 第5张图内容：Boosting的核心思想
-对于一些我们感兴趣的假设类，找到 ERM 假设的任务可能在计算上不可行。
-
-Boosting方法便提供了一种工具，用于集成此类弱假设，以逐渐逼近适用于更大、更难以学习假设类的良好预测器。
-
-我们将描述并分析一种实用且有效的 Boosting 算法：AdaBoost (自适应 Boosting 算法 Adaptive Boosting)。
-
-AdaBoost 算法输出的是一个由简单假设线性组合而成的假设。
-
-AdaBoost 依赖于通过集成简单假设类上线预测器而获得的假设族。
-
-对于一些我们感兴趣的假设类，找到 ERM 假设的任务可能在计算上不可行。
-
-Boosting 方法能够提高弱学习器的准确性。
-
-直观上，我们可以将弱学习器视为一种算法，它使用简单的“经验法则”来输出一个假设，该假设来自一个易于学习的假设类，且表现仅略优于随机猜测。
-
-% 第3张图内容
-我们将展示，通过调整一个单一参数，AdaBoost 能够帮助我们控制逼近误差与估计误差之间的平衡。
-
-AdaBoost 展示了一种通用方法，即通过函数集成可以提高线性预测器的表达能力。
-
-AdaBoost 源于一个理论问题：
-高效的弱学习器是否可以被“集成”为高效的强学习器。
-
-% 第4张图内容
-给定一个分布 $D$ 和标记函数 $f$，也许存在一种高效可计算的学习算法，其误差只比随机猜测稍好一点？
-
-% 第5张图内容（定义弱可学习）
-定义 ($\gamma$-弱可学习)
+\begin{definition}[$\gamma$-弱可学习]
 \begin{itemize}
-    \item 学习算法 $A$ 是假设类 $\mathcal{H}_f$ 的 $\gamma$-弱学习器，当且仅当存在一个函数 $m_f: (0,1) \to \mathbb{N}$，使得对于任意 $\delta \in (0,1)$，对于 $X$ 上的任意分布 $D$ 以及任意标注的可实现假设成立，那么当学习算法 $A$ 作用于由 $D$ 生成、$f$ 标注的 $m \geq m_f(\delta)$ 个独立同分布样本时，学习算法返回的假设 $h$ 满足条件：以至少 $1-\delta$ 的概率有 $L_D(h) \leq \frac{1}{2} - \gamma$。
-    \item 如果存在该假设类的 $\gamma$-弱学习器，则称假设类 $\mathcal{H}$ 为 $\gamma$-弱可学习的。
+    \item 学习算法$A$是假设类$\mathcal{H}_f$的$\gamma$-弱学习器，当且仅当存在一个函数$m_f: (0,1) \to \mathbb{N}$，使得对于任意$\delta \in (0,1)$，对于$X$上的任意分布$D$以及任意标注的可实现假设成立，那么当学习算法$A$作用于由$D$生成、$f$标注的$m \geq m_f(\delta)$个独立同分布样本时，学习算法返回的假设$h$满足条件：以至少$1-\delta$的概率有$L_D(h) \leq \frac{1}{2} - \gamma$。
+    \item 如果存在该假设类的$\gamma$-弱学习器，则称假设类$\mathcal{H}$为$\gamma$-弱可学习的。
+\end{itemize}
+\end{definition}
+
+这一定义与PAC可学习（将其称为强可学习）的定义几乎完全一致，但存在一个关键的差异：
+\begin{itemize}
+    \item 强可学习性意味着具备找到任意优秀预测器（其误差最多为$\varepsilon$，对任意小$\varepsilon > 0$）的能力。
+    \item 在弱可学习性中，仅需输出一个误差最多为$\frac{1}{2} - \gamma$的假设，即其误差略优于随机标注所能给出的结果。
 \end{itemize}
 
-% 第6张图内容
-这一定义与 PAC 可学习 (将其称为强可学习) 的定义几乎完全一致，但存在一个关键的差异：
-\begin{itemize}
-    \item 强可学习性意味着具备找到任意优秀预测器 (其误差最多为 $\varepsilon$，对任意小 $\varepsilon > 0$) 的能力。
-    \item 在弱可学习性中，仅需输出一个误差最多为 $\frac{1}{2} - \gamma$ 的假设，即其误差略优于随机标注所能给出的结果。
-\end{itemize}
+这暗示弱可学习性可同样由$\mathcal{H}$的VC维度来表征，因此与PAC（强）可学习性一样具有难度。然而，考虑计算复杂度，弱可学习性的潜在优势在于或许存在一种能够满足高效可学习性要求的算法，并且能够高效地加以实现。一种可能的策略是选取一个"简单"假设类$B$，并将ERM方法作为弱学习算法应用于假设类$B$。
 
-这暗示弱可学习性可同样由 $\mathcal{H}$ 的 VC 维度来表征，因此与 PAC(强)可学习性一样具有难度。
-
-然而，考虑计算复杂度，弱可学习性的潜在优势在于或许存在一种能够满足高效可学习性要求的算法，并且能够高效地加以实现。
-
-一种可能的策略是选取一个“简单”假设类 $B$，并将 ERM 方法作为弱学习算法应用于假设类 $B$。
-
-% 第7张图内容
-我们的期望是，相较于高效的 PAC 学习器，或许更容易设计出高效的弱学习器。
-
-如果假设类 $\mathcal{H}$ 具有 VC 维度 $d$，那么 PAC 学习假设类 $\mathcal{H}$ 的样本复杂度满足条件：
+我们的期望是，相较于高效的PAC学习器，或许更容易设计出高效的弱学习器。如果假设类$\mathcal{H}$具有VC维度$d$，那么PAC学习假设类$\mathcal{H}$的样本复杂度满足条件：
 \[
 m_{\mathcal{H}}(\varepsilon, \delta) \geq C_1 \frac{d + \log(1/\delta)}{\varepsilon}
 \]
-其中 $C_1$ 为常数。
+其中$C_1$为常数。应用于$\varepsilon = \frac{1}{2} - \gamma$的情况，可得：若$d = \infty$，则假设类$\mathcal{H}$不是$\gamma$-弱可学习的。
 
-应用于 $\varepsilon = \frac{1}{2} - \gamma$ 的情况，可得：
-若 $d = \infty$，则假设类 $\mathcal{H}$ 不是 $\gamma$-弱可学习的。
-
-% 第8张图内容
-这暗示弱可学习性可同样由 $\mathcal{H}$ 的 VC 维度来表征，因此与 PAC(强)可学习性一样具有难度。
-
-然而，考虑计算复杂度，弱可学习性的潜在优势在于或许存在一种能够满足高效可学习性要求的算法，并且能够高效地加以实现。
-
-一种可能的策略是选取一个“简单”假设类 $B$，并将 ERM 方法作为弱学习算法应用于假设类 $B$。
-
-为使此方法奏效，B需满足以下两项要求：
+这暗示弱可学习性可同样由$\mathcal{H}$的VC维度来表征，因此与PAC（强）可学习性一样具有难度。然而，考虑计算复杂度，弱可学习性的潜在优势在于或许存在一种能够满足高效可学习性要求的算法，并且能够高效地加以实现。一种可能的策略是选取一个"简单"假设类$B$，并将ERM方法作为弱学习算法应用于假设类$B$。为使此方法奏效，$B$需满足以下两项要求：
 \begin{itemize}
-    \item ERM$_B$ 能够高效实现。
-    \item 对于每个由 $\mathcal{H}$ 中某个假设预测的样本，任意一个 ERM$_B$ 假设的最大误差为 $\frac{1}{2} - \gamma$。
+    \item ERM$_B$能够高效实现。
+    \item 对于每个由$\mathcal{H}$中某个假设预测的样本，任意一个ERM$_B$假设的最大误差为$\frac{1}{2} - \gamma$。
 \end{itemize}
-接下来，一个迫切的问题是：
-能否将一个高效的弱学习器提升为高效的强学习器？
-我们将在下一部分证明这是切实可行的。
 
-我们将展示，通过调整一个单一参数，AdaBoost 能够帮助我们控制逼近误差与估计误差之间的平衡。
-AdaBoost 展示了一种通用方法，即通过函数集成可以提高线性预测器的表达能力。
-AdaBoost 源于一个理论问题：
-高效的弱学习器是否可以被“集成”为高效的强学习器。
+接下来，一个迫切的问题是：能否将一个高效的弱学习器提升为高效的强学习器？我们将在下一部分证明这是切实可行的。
 
-给定一个分布 $D$ 和标记函数 $f$，也许存在一种高效可计算的学习算法，其误差只比随机猜测稍好一点？
+我们将展示，通过调整一个单一参数，AdaBoost能够帮助我们控制逼近误差与估计误差之间的平衡。AdaBoost展示了一种通用方法，即通过函数集成可以提高线性预测器的表达能力。AdaBoost源于一个理论问题：高效的弱学习器是否可以被"集成"为高效的强学习器。给定一个分布$D$和标记函数$f$，也许存在一种高效可计算的学习算法，其误差只比随机猜测稍好一点？
 
-定义 ($\gamma$-弱可学习)
-学习算法 $A$ 是假设类 $\mathcal{H}_f$ 的 $\gamma$-弱学习器，当且仅当存在一个函数 $m_f: (0,1) \to \mathbb{N}$，使得对于任意 $\delta \in (0,1)$，对于 $X$ 上的任意分布 $D$ 以及任意标注的可实现假设成立，那么当学习算法 $A$ 作用于由 $D$ 生成、$f$ 标注的 $m \geq m_f(\delta)$ 个独立同分布样本时，学习算法返回的假设 $h$ 满足条件：以至少 $1-\delta$ 的概率有 $L_D(h) \leq \frac{1}{2} - \gamma$。
-如果存在该假设类的 $\gamma$-弱学习器，则称假设类 $\mathcal{H}$ 为 $\gamma$-弱可学习的。
+\begin{definition}[$\gamma$-弱可学习]
+学习算法$A$是假设类$\mathcal{H}_f$的$\gamma$-弱学习器，当且仅当存在一个函数$m_f: (0,1) \to \mathbb{N}$，使得对于任意$\delta \in (0,1)$，对于$X$上的任意分布$D$以及任意标注的可实现假设成立，那么当学习算法$A$作用于由$D$生成、$f$标注的$m \geq m_f(\delta)$个独立同分布样本时，学习算法返回的假设$h$满足条件：以至少$1-\delta$的概率有$L_D(h) \leq \frac{1}{2} - \gamma$。如果存在该假设类的$\gamma$-弱学习器，则称假设类$\mathcal{H}$为$\gamma$-弱可学习的。
+\end{definition}
 
-这一定义与 PAC 可学习 (将其称为强可学习) 的定义几乎完全一致，但存在一个关键的差异：
-强可学习性意味着具备找到任意优秀预测器 (其误差最多为 $\varepsilon$，对任意小 $\varepsilon > 0$) 的能力。
-在弱可学习性中，仅需输出一个误差最多为 $\frac{1}{2} - \gamma$ 的假设，即其误差略优于随机标注所能给出的结果。
+这一定义与PAC可学习（将其称为强可学习）的定义几乎完全一致，但存在一个关键的差异：强可学习性意味着具备找到任意优秀预测器（其误差最多为$\varepsilon$，对任意小$\varepsilon > 0$）的能力。在弱可学习性中，仅需输出一个误差最多为$\frac{1}{2} - \gamma$的假设，即其误差略优于随机标注所能给出的结果。
 
-这暗示弱可学习性可同样由 $\mathcal{H}$ 的 VC 维度来表征，因此与 PAC(强)可学习性一样具有难度。
-然而，考虑计算复杂度，弱可学习性的潜在优势在于或许存在一种能够满足高效可学习性要求的算法，并且能够高效地加以实现。
-一种可能的策略是选取一个“简单”假设类 $B$，并将 ERM 方法作为弱学习算法应用于假设类 $B$。
+这暗示弱可学习性可同样由$\mathcal{H}$的VC维度来表征，因此与PAC（强）可学习性一样具有难度。然而，考虑计算复杂度，弱可学习性的潜在优势在于或许存在一种能够满足高效可学习性要求的算法，并且能够高效地加以实现。一种可能的策略是选取一个"简单"假设类$B$，并将ERM方法作为弱学习算法应用于假设类$B$。
 
-在此之前，让我们先举一个例子，说明利用基本假设类 $B$ 有可能实现假设类 $\mathcal{H}$ 的有效弱可学习性。
-例（使用决策桩的三段式分类器假设类弱可学习性）设 $X = \mathbb{R}$，$\mathcal{H}$ 是三段式分类器假设类，即 $\mathcal{H} = \{h_{\theta_1, \theta_2, b}: \theta_1, \theta_2 \in \mathbb{R}, b \in \{\pm 1\}\}$，其中对于每一个 $x$，
+在此之前，让我们先举一个例子，说明利用基本假设类$B$有可能实现假设类$\mathcal{H}$的有效弱可学习性。
+
+\begin{example}[使用决策桩的三段式分类器假设类弱可学习性]
+设$X = \mathbb{R}$，$\mathcal{H}$是三段式分类器假设类，即$\mathcal{H} = \{h_{\theta_1, \theta_2, b}: \theta_1, \theta_2 \in \mathbb{R}, b \in \{\pm 1\}\}$，其中对于每一个$x$，
 \[
 h_{\theta_1, \theta_2, b}(x) = \begin{cases} +b & \text{if } x < \theta_1 \text{ or } x > \theta_2 \\ -b & \text{if } \theta_1 \leq x \leq \theta_2 \end{cases}
 \]
-设 $S = ((x_1, y_1), \ldots, (x_m, y_m))$ 为一个训练集。
-我们将展示如何实施 ERM 规则，即如何找到一个决策桩，使其能够最小化 $L_S(h)$。
+设$S = ((x_1, y_1), \ldots, (x_m, y_m))$为一个训练集。我们将展示如何实施ERM规则，即如何找到一个决策桩，使其能够最小化$L_S(h)$。
 
-设 $X = \mathbb{R}^d$，并考虑 $\mathbb{R}^d$ 上决策桩基本假设类，即
+设$X = \mathbb{R}^d$，并考虑$\mathbb{R}^d$上决策桩基本假设类，即
 \[
 \mathcal{H}_{DS} = \{x \mapsto \text{sign}(\theta - x_i): i \in [m], b \in \{\pm 1\}\}.
 \]
-为方便起见，假设 $b=1$，即我们专注于
-$B = \{x \mapsto \text{sign}(x - \theta) \cdot b: \theta \in \mathbb{R}, b \in \{\pm 1\}\}$
-我们将证明 ERM$_B$ 是 $\mathcal{H}$ 的 $\gamma$-弱学习器，其中 $\gamma = \frac{1}{12}$。
+为方便起见，假设$b=1$，即我们专注于
+$B = \{x \mapsto \text{sign}(x-\theta) \cdot b: \theta \in \mathbb{R}, b \in \{\pm 1\}\}$。
+我们将证明ERM$_B$是$\mathcal{H}$的$\gamma$-弱学习器，其中$\gamma = \frac{1}{12}$。
 
-设定 $\varepsilon = \frac{1}{12}$，则 ERM$_B$ 的误差最多为
+设定$\varepsilon = \frac{1}{12}$，则ERM$_B$的误差最多为
 \[
 \frac{1}{3} + \frac{1}{12} = \frac{1}{2} - \frac{1}{12}
 \]
-故 ERM$_B$ 是 $\mathcal{H}$ 的 $\gamma$-弱学习器。
-接下来，我们将展示如何高效地为决策桩实现 ERM 规则。
+故ERM$_B$是$\mathcal{H}$的$\gamma$-弱学习器。接下来，我们将展示如何高效地为决策桩实现ERM规则。
 
-对于 $\mathbb{R}$ 上任意分布 $D$ 以及将直线划分为三个此类区域的分割方式，其中一个区域的 $D$-权重至多为 $1/3$。
-设 $h \in \mathcal{H}$ 为一个零误差假设，决策桩与 $h$ 仅在一个区域内相悖，则其误差最多为 $1/3$。
-由于决策桩的 VC 维度为 2，如果样本规模大于 $\Omega\left(\frac{\log(1/\delta)}{\varepsilon^2}\right)$，那么至少以 $1-\delta$ 的概率，ERM$_B$ 规则会返回一个误差至多不超过 $\frac{1}{3} + \varepsilon$ 的假设。
+对于$\mathbb{R}$上任意分布$D$以及将直线划分为三个此类区域的分割方式，其中一个区域的$D$-权重至多为$1/3$。设$h \in \mathcal{H}$为一个零误差假设，决策桩与$h$仅在一个区域内相悖，则其误差最多为$1/3$。由于决策桩的VC维度为2，如果样本规模大于$\Omega\left(\frac{\log(1/\delta)}{\varepsilon^2}\right)$，那么至少以$1-\delta$的概率，ERM$_B$规则会返回一个误差至多不超过$\frac{1}{3} + \varepsilon$的假设。
 
-设定 $\varepsilon = \frac{1}{12}$，则 ERM$_B$ 的误差最多为
+设定$\varepsilon = \frac{1}{12}$，则ERM$_B$的误差最多为
 \[
 \frac{1}{3} + \frac{1}{12} = \frac{1}{2} - \frac{1}{12}
 \]
-故 ERM$_B$ 是 $\mathcal{H}$ 的 $\gamma$-弱学习器。
-接下来，我们将展示如何高效地为决策桩实现 ERM 规则。
+故ERM$_B$是$\mathcal{H}$的$\gamma$-弱学习器。接下来，我们将展示如何高效地为决策桩实现ERM规则。
 
-设 $D$ 为 $\mathbb{R}^m$ 中的一个概率向量 (即 $D$ 中的所有元素均为非负且 $\sum_i D_i = 1$)。
-弱学习器接收 $D$ 和 $S$，并输出一个决策桩 $h: X \to Y$ 最小化关于 $D$ 的风险
+设$D$为$\mathbb{R}^m$中的一个概率向量（即$D$中的所有元素均为非负且$\sum_i D_i = 1$）。弱学习器接收$D$和$S$，并输出一个决策桩$h: X \to Y$最小化关于$D$的风险
 \[
 L_D(h) = \sum_{i=1}^m D_i \mathbf{1}_{h(x_i) \neq y_i}.
 \]
-注意，如果 $D = (1/m, \ldots, 1/m)$，则
-$L_D(h) = L_S(h)$
+注意，如果$D = (1/m, \ldots, 1/m)$，则$L_D(h) = L_S(h)$。
 
-每个决策桩由索引 $j \in \{1, 2, \ldots, d\}$ 和阈值 $\theta$ 决定。
-因此，最小化 $L_D(h)$ 等价于求解以下问题：
+每个决策桩由索引$j \in \{1, 2, \ldots, d\}$和阈值$\theta$决定。因此，最小化$L_D(h)$等价于求解以下问题：
 \[
 \min_{j \in [d]} \min_{\theta \in \Theta_j} \left( \sum_{i: y_i=1} D_i \mathbf{1}_{x_{i,j} > \theta} + \sum_{i: y_i=-1} D_i \mathbf{1}_{x_{i,j} \leq \theta} \right).
 \]
@@ -153,14 +91,9 @@ $L_D(h) = L_S(h)$
 \[
 \Theta_j = \left\{ \frac{x_{i,j} + x_{i+1,j}}{2}: i \in [m-1] \right\} \cup \{x_{m+1,j}\}.
 \]
-注意到，对于任何 $\theta \in \mathbb{R}$，均存在 $\theta' \in \Theta_j$，该 $\theta'$ 对 $S$ 中样本做出的预测与阈值 $\theta$ 相同。
-因此，我们无需在 $\theta \in \mathbb{R}$ 上进行最小化，而可以在 $\theta' \in \Theta_j$ 上进行最小化。
-这为我们提供了一种高效的方法：
-选取 $j \in \{1, 2, \ldots, d\}$ 和 $\theta \in \Theta_j$，使目标值达到最小。
+注意到，对于任何$\theta \in \mathbb{R}$，均存在$\theta' \in \Theta_j$，该$\theta'$对$S$中样本做出的预测与阈值$\theta$相同。因此，我们无需在$\theta \in \mathbb{R}$上进行最小化，而可以在$\theta' \in \Theta_j$上进行最小化。这为我们提供了一种高效的方法：选取$j \in \{1, 2, \ldots, d\}$和$\theta \in \Theta_j$，使目标值达到最小。
 
-
-每一个决策桩由索引 $j \in \{1, 2, \cdots, d\}$ 和阈值 $\theta$ 决定。
-因此，最小化 $L_D(h)$ 等价于求解以下问题：
+每一个决策桩由索引$j \in \{1, 2, \cdots, d\}$和阈值$\theta$决定。因此，最小化$L_D(h)$等价于求解以下问题：
 \[
 \min_{j \in [d]} \min_{\theta \in \Theta_j} \left( \sum_{i: y_i=1} D_i \mathbf{1}_{x_{i,j} > \theta} + \sum_{i: y_i=-1} D_i \mathbf{1}_{x_{i,j} \leq \theta} \right).
 \]
@@ -169,10 +102,7 @@ $L_D(h) = L_S(h)$
 \[
 \Theta_j = \left\{ \frac{x_{i,j} + x_{i+1,j}}{2}: i \in [m-1] \right\} \cup \{x_{m+1,j}\}.
 \]
-注意到，对于任何 $\theta \in \mathbb{R}$，均存在 $\theta' \in \Theta_j$，该 $\theta'$ 对 $S$ 中样本做出的预测与阈值 $\theta$ 相同。
-因此，我们无需在 $\theta \in \mathbb{R}$ 上进行最小化，而可以在 $\theta' \in \Theta_j$ 上进行最小化。
-这为我们提供了一种高效的方法：
-选取 $j \in \{1, 2, \ldots, d\}$ 和 $\theta \in \Theta_j$，使目标值达到最小。
+注意到，对于任何$\theta \in \mathbb{R}$，均存在$\theta' \in \Theta_j$，该$\theta'$对$S$中样本做出的预测与阈值$\theta$相同。因此，我们无需在$\theta \in \mathbb{R}$上进行最小化，而可以在$\theta' \in \Theta_j$上进行最小化。这为我们提供了一种高效的方法：选取$j \in \{1, 2, \ldots, d\}$和$\theta \in \Theta_j$，使目标值达到最小。
 
 以下是相应的算法伪代码
 
@@ -196,36 +126,25 @@ for $j = 1, \ldots, d$ & sort $S$ using the $j$'th coordinate, and denote \\
                       & \qquad $F^* = F$, $\theta^* = \frac{1}{2}(x_{i,j} + x_{i+1,j})$, $j^* = j$ \\
 output & $j^*, \theta^*$
 \end{tabular}
+\end{example}
 
-第二节 AdaBoost
+\section*{第二节\quad AdaBoost}
 
-AdaBoost (Adaptive Boosting) 是一种算法，它能够利用一个弱学习器找到一种具有较低经验风险的假设。
+AdaBoost（Adaptive Boosting）是一种算法，它能够利用一个弱学习器找到一种具有较低经验风险的假设。AdaBoost算法的输入为训练样本集$S = (x_1, y_1), \ldots, (x_m, y_m)$，其中对于每个$i$，$y_i = f(x_i)$均为某个标注函数$f$的标注结果。该算法通过一系列连续的轮次进行迭代。
 
-AdaBoost 算法的输入为训练样本集 $S = (x_1, y_1), \ldots, (x_m, y_m)$，其中对于每个 $i$，$y_i = f(x_i)$ 均为某个标注函数 $f$ 的标注结果。
-
-该算法通过一系列连续的轮次进行迭代。
-
-在 $t$ 轮时，首先定义样本集 $S$ 上的分布，记为 $D^{(t)}$，即 $D^{(t)} \in \mathbb{R}_+^m$ 且 $\sum_{i=1}^m D_i^{(t)} = 1$。
-
-然后，将分布 $D^{(t)}$ 和样本集 $S$ 传递给弱学习器，弱学习器会返回一个“弱”假设 $h_t$，其误差
+在$t$轮时，首先定义样本集$S$上的分布，记为$D^{(t)}$，即$D^{(t)} \in \mathbb{R}_+^m$且$\sum_{i=1}^m D_i^{(t)} = 1$。然后，将分布$D^{(t)}$和样本集$S$传递给弱学习器，弱学习器会返回一个"弱"假设$h_t$，其误差
 \[
 \epsilon_t \stackrel{\text{def}}{=} \sum_{i=1}^m D_i^{(t)} \mathbf{1}_{[y_i \neq h_t(x_i)]}
 \]
-最多为 $\frac{1}{2} - \gamma$。
+最多为$\frac{1}{2} - \gamma$。
 
-随后，AdaBoost 为 $h_t$ 分配权重的方式如下：
+随后，AdaBoost为$h_t$分配权重的方式如下：
 \[
 w_t = \frac{1}{2} \log \left( \frac{1}{\epsilon_t} - 1 \right)
 \]
-即 $h_t$ 的权重与 $h_t$ 的误差成反比。
+即$h_t$的权重与$h_t$的误差成反比。在每一轮结束时，AdaBoost会更新分布，使$h_t$分错的样本获得更高的概率，而$h_t$分正确的样本则获得较低的概率。直观上看，这将迫使弱学习器在下一轮中重点关注分错的样本。AdaBoost算法的输出结果是一种"强"分类器，它基于所有弱假设的加权求和。
 
-在每一轮结束时，AdaBoost 会更新分布，使 $h_t$ 分错的样本获得更高的概率，而 $h_t$ 分正确的样本则获得较低的概率。
-
-直观上看，这将迫使弱学习器在下一轮中重点关注分错的样本。
-
-AdaBoost 算法的输出结果是一种“强”分类器，它基于所有弱假设的加权求和。
-
-AdaBoost 的伪代码如下所示：
+AdaBoost的伪代码如下所示：
 
 \begin{center}
 \textbf{AdaBoost}
@@ -243,43 +162,45 @@ for $t = 1, \ldots, T$: & invoke weak learner $h_t = WL(D^{(t)}, S)$ \\
 output & the hypothesis $h_{(\cdot)}(x) = \text{sign}\left( \sum_{t=1}^T w_t h_t(x) \right)$.
 \end{tabular}
 
-以下定理表明，输出预测器的训练误差随着迭代轮数的增加而以指数速度下降。
-
-\textbf{定理} 设 $S$ 为训练集，在 AdaBoost 的每次迭代中，弱学习器都会返回一个满足条件 $\epsilon_t \leq \frac{1}{2} - \gamma$ 的预测器，则 AdaBoost 输出预测器的训练误差最多为：
+\begin{theorem}
+设$S$为训练集，在AdaBoost的每次迭代中，弱学习器都会返回一个满足条件$\epsilon_t \leq \frac{1}{2} - \gamma$的预测器，则AdaBoost输出预测器的训练误差最多为：
 \[
 L_S(h_T) = \frac{1}{m} \sum_{i=1}^m \mathbf{1}_{[h_T(x_i) \neq y_i]} \leq \exp(-2\gamma^2 T).
 \]
+\end{theorem}
 
-证明：对于每个 $t$，设 $f_t = \sum_{p \leq t} w_p h_p$。记
+\begin{proof}
+对于每个$t$，设$f_t = \sum_{p \leq t} w_p h_p$。记
 \[
 Z_t = \frac{1}{m} \sum_{i=1}^m \exp(-w_t y_i f_t(x_i)).
 \]
-注意到，对于任意预测器，有 $\mathbf{1}_{[y_i \neq h(x_i)]} \leq e^{-y_i h(x_i)}$。
-因此，$L_S(f_T) \leq Z_T$。
-故只需证明 $Z_T \leq e^{-2\gamma^2 T}$ 即可。
+注意到，对于任意预测器，有$\mathbf{1}_{[y_i \neq h(x_i)]} \leq e^{-y_i h(x_i)}$。因此，$L_S(f_T) \leq Z_T$。故只需证明$Z_T \leq e^{-2\gamma^2 T}$即可。
 
-为了对 $Z_T$ 进行上界估计，将其重写为：
+为了对$Z_T$进行上界估计，将其重写为：
 \[
 Z_T = \frac{Z_T}{Z_0} = \frac{Z_T}{Z_{T-1}} \cdot \frac{Z_{T-1}}{Z_{T-2}} \cdots \frac{Z_1}{Z_0}.
 \]
-其中我们使用了 $Z_0 = 1$ 这一事实（因为 $f_0 = 0$）。
-因此，只需证明对于每一个轮次 $t$，
+其中我们使用了$Z_0 = 1$这一事实（因为$f_0 = 0$）。因此，只需证明对于每一个轮次$t$，
 \[
 \frac{Z_{t+1}}{Z_t} \leq e^{-2\gamma^2}.
 \]
-为此，我们首先注意到，使用数学归纳法，对于所有 $t$ 和 $i$，有
+
+为此，我们首先注意到，使用数学归纳法，对于所有$t$和$i$，有
 \[
 D_i^{(t+1)} = \frac{D_i^{(t)} \exp(-w_t y_i h_t(x_i))}{\sum_{j=1}^m D_j^{(t)} \exp(-w_t y_j h_t(x_j))}
 \]
 
-当 $t=0$ 时，
+当$t=0$时，
 \[
 D_i^{(1)} = \frac{1}{\sum_{j=1}^m 1} = \frac{1}{m}
 \]
-当 $t=1$ 时，
+当$t=1$时，
 \[
 D_i^{(2)} = \frac{D_i^{(1)} \exp(-w_1 y_i h_1(x_i))}{\sum_{j=1}^m D_j^{(1)} \exp(-w_1 y_j h_1(x_j))} = \frac{D_i^{(1)} \exp(-y_i f_1(x_i))}{\sum_{j=1}^m \exp(-y_j f_1(x_j))}
 \]
+
+（注：证明的后续部分将在下文继续展开。）
+\end{proof}
 
 以下是相应的算法伪代码
 
@@ -299,49 +220,48 @@ for $t = 1, \ldots, T$: & invoke weak learner $h_t = WL(D^{(t)}, S)$ \\
 output & the hypothesis $h_{(\cdot)}(x) = \text{sign}\left( \sum_{t=1}^T w_t h_t(x) \right)$.
 \end{tabular}
 
-以下定理表明，输出预测器的训练误差随着迭代轮数的增加而以指数速度下降。
-
-\textbf{定理} 设 $S$ 为训练集，在 AdaBoost 的每次迭代中，弱学习器都会返回一个满足条件 $\epsilon_t \leq \frac{1}{2} - \gamma$ 的预测器，则 AdaBoost 输出预测器的训练误差最多为：
+\begin{theorem}
+设$S$为训练集，在AdaBoost的每次迭代中，弱学习器都会返回一个满足条件$\epsilon_t \leq \frac{1}{2} - \gamma$的预测器，则AdaBoost输出预测器的训练误差最多为：
 \[
 L_S(h_T) = \frac{1}{m} \sum_{i=1}^m \mathbf{1}_{[h_T(x_i) \neq y_i]} \leq \exp(-2\gamma^2 T).
 \]
+\end{theorem}
 
-证明：对于每个 $t$，设 $f_t = \sum_{p \leq t} w_p h_p$。记
+\begin{proof}
+对于每个$t$，设$f_t = \sum_{p \leq t} w_p h_p$。记
 \[
 Z_t = \frac{1}{m} \sum_{i=1}^m \exp(-w_t y_i f_t(x_i)).
 \]
-注意到，对于任意预测器，有 $\mathbf{1}_{[y_i \neq h(x_i)]} \leq e^{-y_i h(x_i)}$。
-因此，$L_S(f_T) \leq Z_T$。
-故只需证明 $Z_T \leq e^{-2\gamma^2 T}$ 即可。
+注意到，对于任意预测器，有$\mathbf{1}_{[y_i \neq h(x_i)]} \leq e^{-y_i h(x_i)}$。因此，$L_S(f_T) \leq Z_T$。故只需证明$Z_T \leq e^{-2\gamma^2 T}$即可。
 
-为了对 $Z_T$ 进行上界估计，将其重写为：
+为了对$Z_T$进行上界估计，将其重写为：
 \[
 Z_T = \frac{Z_T}{Z_0} = \frac{Z_T}{Z_{T-1}} \cdot \frac{Z_{T-1}}{Z_{T-2}} \cdots \frac{Z_1}{Z_0}.
 \]
-其中我们使用了 $Z_0 = 1$ 这一事实（因为 $f_0 = 0$）。
-因此，只需证明对于每一个轮次 $t$，
+其中我们使用了$Z_0 = 1$这一事实（因为$f_0 = 0$）。因此，只需证明对于每一个轮次$t$，
 \[
 \frac{Z_{t+1}}{Z_t} \leq e^{-2\gamma^2}.
 \]
-为此，我们首先注意到，使用数学归纳法，对于所有 $t$ 和 $i$，有
+
+为此，我们首先注意到，使用数学归纳法，对于所有$t$和$i$，有
 \[
 D_i^{(t+1)} = \frac{D_i^{(t)} \exp(-w_t y_i h_t(x_i))}{\sum_{j=1}^m D_j^{(t)} \exp(-w_t y_j h_t(x_j))}
 \]
 
-当 $t=0$ 时，
+当$t=0$时，
 \[
 D_i^{(1)} = \frac{1}{\sum_{j=1}^m 1} = \frac{1}{m}
 \]
-当 $t=1$ 时，
+当$t=1$时，
 \[
 D_i^{(2)} = \frac{D_i^{(1)} \exp(-w_1 y_i h_1(x_i))}{\sum_{j=1}^m D_j^{(1)} \exp(-w_1 y_j h_1(x_j))} = \frac{D_i^{(1)} \exp(-y_i f_1(x_i))}{\sum_{j=1}^m \exp(-y_j f_1(x_j))}
 \]
 
-设当 $t=k$ 时也成立，即有
+设当$t=k$时也成立，即有
 \[
 D_i^{(k+1)} = \frac{D_i^{(k)} \exp(-w_k y_i h_k(x_i))}{\sum_{j=1}^m D_j^{(k)} \exp(-w_k y_j h_k(x_j))}
 \]
-则当 $t=k+1$ 时有
+则当$t=k+1$时有
 \begin{align*}
 D_i^{(k+2)} &= \frac{D_i^{(k+1)} \exp(-w_{k+1} y_i h_{k+1}(x_i))}{\sum_{j=1}^m D_j^{(k+1)} \exp(-w_{k+1} y_j h_{k+1}(x_j))} \\
 &= \frac{\sum_{j=1}^m D_j^{(k)} \exp(-y_j f_k(x_j)) \exp(-w_{k+1} y_i h_{k+1}(x_i))}{\sum_{l=1}^m D_l^{(k+1)} \exp(-w_{k+1} y_l h_{k+1}(x_l))} \\
@@ -352,92 +272,40 @@ D_i^{(k+2)} &= \frac{D_i^{(k+1)} \exp(-w_{k+1} y_i h_{k+1}(x_i))}{\sum_{j=1}^m D
 &\leq 2\sqrt{\left(\frac{1}{2}-\gamma\right) \left(\frac{1}{2}+\gamma\right)} = \sqrt{1-4\gamma^2}.
 \end{align*}
 
-由 $\epsilon_{t+1} \leq \frac{1}{2} - \gamma$，函数 $g(a)=a(1-a)$ 在区间 $[0,1/2]$ 上单调递增，可得：
+由$\epsilon_{t+1} \leq \frac{1}{2} - \gamma$，函数$g(a)=a(1-a)$在区间$[0,1/2]$上单调递增，可得：
 \[
 2\sqrt{\epsilon_{t+1}(1-\epsilon_{t+1})} \leq 2\sqrt{\left(\frac{1}{2}-\gamma\right) \left(\frac{1}{2}+\gamma\right)} = \sqrt{1-4\gamma^2}.
 \]
-利用不等式 $1-a \leq e^{-a/2}$，有
+利用不等式$1-a \leq e^{-a/2}$，有
 \[
 \sqrt{1-4\gamma^2} \leq e^{\frac{-4\gamma^2}{2}} = e^{-2\gamma^2}.
 \]
-我们将证明，至多存在对数因子的影响，$L(B,T)$ 的 VC 维数被限制为 $T$ 倍 $B$ 的 VC 维数。
-由此可以推断出，AdaBoost 的估计误差随 $T$ 的增加呈线性增长。
-另一方面，AdaBoost 的经验风险随 $T$ 的增加而降低。
-事实上，正如我们稍后所展示的，$T$ 可以被用于减小 $L(B,T)$ 的逼近误差。
+\end{proof}
 
-为了说明真实风险，我们注意到 AdaBoost 的输出实际上是由弱学习器构造的 $T$ 个弱预测器的组合。
-我们将证明如果这些弱假设源自于 VC 维数较低的基本假设类，那么 AdaBoost 的估计误差将较小。
-也就是说，AdaBoost 输出的真实风险与其经验风险之间的差距不会太大。
+我们将证明，至多存在对数因子的影响，$L(B,T)$的VC维数被限制为$T$倍$B$的VC维数。由此可以推断出，AdaBoost的估计误差随$T$的增加呈线性增长。另一方面，AdaBoost的经验风险随$T$的增加而降低。事实上，正如我们稍后所展示的，$T$可以被用于减小$L(B,T)$的逼近误差。
 
-为了展示 $L(E,T)$ 的表达能力如何随 $T$ 增加，考虑一个简单的例子：
-$X = \mathbb{R}$；基本假设类为决策桩
+为了说明真实风险，我们注意到AdaBoost的输出实际上是由弱学习器构造的$T$个弱预测器的组合。我们将证明如果这些弱假设源自于VC维数较低的基本假设类，那么AdaBoost的估计误差将较小。也就是说，AdaBoost输出的真实风险与其经验风险之间的差距不会太大。
+
+为了展示$L(E,T)$的表达能力如何随$T$增加，考虑一个简单的例子：$X = \mathbb{R}$；基本假设类为决策桩
 \[
 \mathcal{H}_{DS1} = \{x \mapsto \text{sign}(x-\theta) \cdot b: \theta \in \mathbb{R}, b \in \{\pm 1\}\}.
 \]
-注意，在一维情况下，$\mathcal{H}_{DS1}$ 实际上等价于 $\mathbb{R}$ 上的 (非齐次) 半空间。
-因此，AdaBoost 的参数 $T$ 使我们能够控制偏差与复杂度的权衡。
-为了展示 $L(E,T)$ 的表达能力如何随 $T$ 增加，考虑一个简单的例子：
-$X = \mathbb{R}$；基本假设类为决策桩
+注意，在一维情况下，$\mathcal{H}_{DS1}$实际上等价于$\mathbb{R}$上的（非齐次）半空间。因此，AdaBoost的参数$T$使我们能够控制偏差与复杂度的权衡。
+
+为了展示$L(E,T)$的表达能力如何随$T$增加，考虑一个简单的例子：$X = \mathbb{R}$；基本假设类为决策桩
 \[
 \mathcal{H}_{DS1} = \{x \mapsto \text{sign}(x-\theta) \cdot b: \theta \in \mathbb{R}, b \in \{\pm 1\}\}.
 \]
-注意，在一维情况下，$\mathcal{H}_{DS1}$ 实际上等价于 $\mathbb{R}$ 上的 (非齐次) 半空间。
+注意，在一维情况下，$\mathcal{H}_{DS1}$实际上等价于$\mathbb{R}$上的（非齐次）半空间。
 
-设 $\mathcal{H}$ 是分段常数函数类，一类相较于直线上的半空间而言更加复杂的函数类。
-
-设 $g_r$ 为至多包含 $r$ 个段的分段常数函数，即存在阈值 $-\infty = \theta_0 < \theta_1 < \theta_2 < \cdots < \theta_r = \infty$，使得
+设$\mathcal{H}$是分段常数函数类，一类相较于直线上的半空间而言更加复杂的函数类。设$g_r$为至多包含$r$个段的分段常数函数，即存在阈值$-\infty = \theta_0 < \theta_1 < \theta_2 < \cdots < \theta_r = \infty$，使得
 \[
 g_r(x) = \sum_{t=1}^r \alpha_t \mathbf{1}_{x \in (\theta_{t-1}, \theta_t]}, \quad \forall t, \alpha_t \in \{\pm 1\}.
 \]
-记 $G_r$ 为所有具有最多 $r$ 个部分的分段常数分类器的集合。
+记$G_r$为所有具有最多$r$个部分的分段常数分类器的集合。
 
-接下来我们证明，$G_r \subseteq L(\mathcal{H}_{DS1}, T)$，即在 $T$ 决策桩上的半空间类，可生成所有具有最多 $T$ 个片段的分段常数分类器。
+接下来我们证明，$G_r \subseteq L(\mathcal{H}_{DS1}, T)$，即在$T$决策桩上的半空间类，可生成所有具有最多$T$个片段的分段常数分类器。
 
-事实上，不失一般性，考虑任意 $g \in G_r$ 且 $\alpha_t = (-1)^t$。这意味着如果 $x$ 在区间 $(\theta_{t-1}, \theta_t]$ 内，则 $g(x) = (-1)^t$。例如：
+事实上，不失一般性，考虑任意$g \in G_r$且$\alpha_t = (-1)^t$。这意味着如果$x$在区间$(\theta_{t-1}, \theta_t]$内，则$g(x) = (-1)^t$。例如：
 
-由此可知，$T$ 是一个能够控制偏差与复杂度平衡关系的参数：
-增大 $T$ 会使假设类更具表达力，但同时也可能增加估计误差。
-
-下面我们将对 $L(B,T)$ 的 VC 维度进行上界估计，其中 $B$ 为任何基本假设类。
-
-以下定理告诉我们，$L(B,T)$ 的 VC 维度上界为 $\tilde{O}(\text{VCdim}(B)T)$，其中符号 $\tilde{O}$ 表示忽略常数和对数因子。
-
-\textbf{定理} 设 $B$ 是一个基本假设类，$T$ 和 $\text{VCdim}(B)$ 均至少为 3，则
-\[
-\text{VCdim}(L(B,T)) \leq T(\text{VCdim}(B)+1)(3\log(T(\text{VCdim}(B)+1))+2).
-\]
-证明：记 $d=\text{VCdim}(B)$，设 $C=\{x_1, \cdots, x_m\}$ 为被 $L(B,T)$ 打散的集合。
-
-对于每个这样的选择，我们应用一个线性预测器，这最多会产生 $(em/T)^d$ 种二分情况。
-因此，我们能够构建的二分式总数上限为：
-\[
-(em/d)^d (em/T)^d \leq m^{(d+1)T},
-\]
-其中使用了 $m \geq d+1$。
-
-由于 $C$ 被打散，因此向量长度必须至少为 $2^m$，从而得出
-\[
-2^m \leq m^{(d+1)T}.
-\]
-对上述条件取对数，得到
-\[
-m \leq \log(m) \frac{(d+1)T}{\log(2)}.
-\]
-得证。
-
-基本假设类中的每个假设都采用如下形式：
-\[
-h(x) = f(g(x))
-\]
-其中 $f$ 是一个决策桩假设，$g: \mathbb{R}^{24 \times 24} \to \mathbb{R}$ 是一个将图像映射为实数的函数。
-
-每个函数 $g$ 均具有参数化形式
-\begin{itemize}
-    \item 一个轴对齐矩形 $R$。由于每个图像的尺寸为 $24 \times 24$，最多有 $24^4$ 个轴对齐矩形。
-    \item 一种类型 $t \in \{A, B, C, D\}$。每种类型对应一个掩码，如图所示。
-\end{itemize}
-
-第一步的执行过程可以非常简便地通过一个预处理步骤高效地实现，该步骤计算训练集中每个图像的积分图。
-
-在下图中，我们展示了 AdaBoost 在使用 Viola 和 Jones 提出的基本特征运行时所选择的前两个特征。
-
+由此可知，$T$是一个能够控制偏差与复杂度平衡关系的参数：增大$T$会使假设类更具表达力，但同时也可能增加估计误差。
