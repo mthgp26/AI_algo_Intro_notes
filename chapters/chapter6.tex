@@ -1,95 +1,79 @@
 \chapter{线性预测}
 
-我们将研究线性预测器这一家族，它是最为实用的假设类家族之一。许多在实际中广泛应用的学习算法都依赖于线性预测器，这首先是因为在许多情况下其能够高效地进行学习。此外，线性预测器直观易懂，易于解释，并且在许多学习问题中能够合理地拟合数据。
-
-我们将介绍属于这一族系的几个假设类：半空间假设类、线性回归预测器以及逻辑回归预测器。展示相关的学习算法：线性规划以及适用于半空间类别的感知器算法和适用于线性回归的最小二乘算法。
+我们将研究线性预测器这一家族，它是最为实用的假设类家族之一。许多在实际中广泛应用的学习算法都依赖于线性预测器，这首先是因为在许多情况下其能够高效地进行学习。此外，线性预测器直观易懂，易于解释，并且在许多学习问题中能够合理地拟合数据。我们将介绍属于这一族系的几个假设类：半空间假设类、线性回归预测器以及逻辑回归预测器，并展示相关的学习算法：线性规划以及适用于半空间类别的感知器算法和适用于线性回归的最小二乘算法。
 
 首先，我们定义仿射函数类为
 \[
-L_d=\{h_{w,b}:w\in \mathbb{R}^d,b\in\mathbb{R}\}
+L_d = \{h_{w,b}: w \in \mathbb{R}^d, b \in \mathbb{R}\}
 \]
 其中
 \[
-h_{w,b}(x)=\langle w,x\rangle+b=\left(\sum_{i=1}^{d}w_{i}x_{i}\right)+b
+h_{w,b}(x) = \langle w, x \rangle + b = \left( \sum_{i=1}^{d} w_i x_i \right) + b
 \]
 也即
 \[
-L_d=\{x\rightarrow\langle w,x\rangle+b:w\in \mathbb{R}^d,b\in\mathbb{R}\}.
+L_d = \{x \to \langle w, x \rangle + b : w \in \mathbb{R}^d, b \in \mathbb{R}\}.
 \]
-$L_d$是一个函数集合，其中每个函数均由$w\in \mathbb{R}^d$和$b\in \mathbb{R}$参数化，且每个函数均以向量$x$作为输入，并以标量$\langle w,x\rangle+b$作为输出。
+$L_d$是一个函数集合，其中每个函数均由$w \in \mathbb{R}^d$和$b \in \mathbb{R}$参数化，且每个函数均以向量$x$作为输入，并以标量$\langle w, x \rangle + b$作为输出。
 
-线性预测器的不同假设类可由$L_d$上的一个函数$\phi:\mathbb{R}\rightarrow Y$构建。例如：在二分类问题中，我们可以选择$\phi$为符号函数$\text{sign}$。而在回归问题中$Y=\mathbb{R}$，$\phi$只需取为恒等函数即可。将$\phi$作为额外的坐标融入$w$中，同时为所有$x\in X$添加一个值为1的额外坐标，可能会更为便捷。
-
-即令$w'=(b,w_1,w_2,\cdots,w_d)\in \mathbb{R}^{d+1}$，$x'=(1,x_1,x_2,\cdots,x_d)\in \mathbb{R}^{d+1}$，则
+线性预测器的不同假设类可由$L_d$上的一个函数$\phi: \mathbb{R} \to Y$构建。例如：在二分类问题中，我们可以选择$\phi$为符号函数$\text{sign}$。而在回归问题中$Y = \mathbb{R}$，$\phi$只需取为恒等函数即可。将$\phi$作为额外的坐标融入$w$中，同时为所有$x \in X$添加一个值为1的额外坐标，可能会更为便捷。即令$w' = (b, w_1, w_2, \cdots, w_d) \in \mathbb{R}^{d+1}$，$x' = (1, x_1, x_2, \cdots, x_d) \in \mathbb{R}^{d+1}$，则
 \[
-h_{w,b}(x)=\langle w,x\rangle+b=\langle w',x'\rangle.
+h_{w,b}(x) = \langle w, x \rangle + b = \langle w', x' \rangle.
 \]
 由此可得，$\mathbb{R}^{d}$中的每一个线性变换函数均可被重写为$\mathbb{R}^{d+1}$中的齐次线性函数，该函数在应用变换时会将常数1附加到每个输入向量上。
 
 \section{半空间假设类}
 
-我们考虑的第一个假设类是半空间假设类，专为二分类问题设计，即$x\in \mathbb{R}^{d}$且$y=\{-1,+1\}$。半空间假设类定义如下：
+我们考虑的第一个假设类是半空间假设类，专为二分类问题设计，即$x \in \mathbb{R}^{d}$且$y = \{-1, +1\}$。半空间假设类定义如下：
 \[
-HS_{d}=\text{sign}\odot L_{d}=\{x\mapsto\text{sign}(h_{w,b}(x)):h_{w,b}\in L_{d}\}.
+HS_d = \text{sign} \odot L_d = \{x \mapsto \text{sign}(h_{w,b}(x)) : h_{w,b} \in L_d\}.
 \]
-为了从几何角度对这一假设类进行阐释，考虑$d=2$的情形会颇具启发性。每个假设均会形成一个与向量$w$垂直的超平面，且该超平面与垂直轴相交于点$(0,-b/w_2)$。即与$w$呈锐角关系的样本被标记为"正例"；位于超平面"下方"，即与$w$呈钝角关系的样本则被标记为"负例"。
+为了从几何角度对这一假设类进行阐释，考虑$d = 2$的情形会颇具启发性。每个假设均会形成一个与向量$w$垂直的超平面，且该超平面与垂直轴相交于点$(0, -b/w_2)$。即与$w$呈锐角关系的样本被标记为"正例"；位于超平面"下方"，即与$w$呈钝角关系的样本则被标记为"负例"。
 
-可以证明$\text{VCdim}(HS_{d})=d+1$。由此可知，只要样本规模满足$\Omega\left(\frac{d+\log(1/\delta)}{\varepsilon}\right)$的条件，我们便可通过$\text{ERM}$范式来学习半空间假设类。
+可以证明$\text{VCdim}(HS_d) = d+1$。由此可知，只要样本规模满足$\Omega\left(\frac{d+\log(1/\delta)}{\varepsilon}\right)$的条件，我们便可通过$\text{ERM}$范式来学习半空间假设类。
 
-
-% 第1张图内容：线性规划方法标题
 \noindent\textbf{一、半空间假设类的线性规划方法}
 
-% 第2张图内容：线性规划问题定义
-线性规划(LP)问题是在满足线性不等式约束的条件下最大化一个线性函数的问题。也可写作：
-
-\noindent\textbf{subject to} \quad $\mathbf{Aw} \geq \mathbf{v}$
-
-其中$w\in \mathbb{R}^{d}$是我们所希望求解的变量向量，$A$为$m\times d$矩阵，$v\in \mathbb{R}^{m}$，$u\in \mathbb{R}^{d}$均为向量。
-
-% 第3张图内容：可分情形下的ERM问题
-可分情形下，半空间假设类ERM问题可以表述为一个线性规划问题。为简化起见，我们假设为齐次情形。设$S=((x_{i},y_{i}))$为一个规模为$m$的训练集。由于我们假设为可分情形，一个ERM预测器在训练集上应无误差。也就是说，我们需要寻找某个向量$w\in\mathbb{R}^{d}$使得：
+线性规划（LP）问题是在满足线性不等式约束的条件下最大化一个线性函数的问题。也可写作：
 \[
-\operatorname{sign}(\langle w,x_{i}\rangle)=y_{i},\quad\forall i=1,\ldots,m.
+\text{subject to} \quad \mathbf{Aw} \geq \mathbf{v}
+\]
+其中$w \in \mathbb{R}^{d}$是我们所希望求解的变量向量，$A$为$m \times d$矩阵，$v \in \mathbb{R}^{m}$，$u \in \mathbb{R}^{d}$均为向量。
+
+可分情形下，半空间假设类ERM问题可以表述为一个线性规划问题。为简化起见，我们假设为齐次情形。设$S = ((x_i, y_i))$为一个规模为$m$的训练集。由于我们假设为可分情形，一个ERM预测器在训练集上应无误差。也就是说，我们需要寻找某个向量$w \in \mathbb{R}^{d}$使得：
+\[
+\operatorname{sign}(\langle w, x_i \rangle) = y_i, \quad \forall i = 1, \ldots, m.
 \]
 等价地，我们需要寻找一个向量$w$，使得
 \[
-y_{i}\langle w,x_{i}\rangle>0,\quad\forall i=1,\ldots,m.
+y_i \langle w, x_i \rangle > 0, \quad \forall i = 1, \ldots, m.
 \]
 
-% 第4张图内容：存在性证明
-设$w^{\star}$是一个满足此条件的向量，定义$\gamma=\min_{i}y_{i}\langle w^{\star},x_{i}\rangle$，并令$w=\frac{w^{\star}}{\gamma}$。因此，对于所有$i\geq 1$，有
+设$w^{\star}$是一个满足此条件的向量，定义$\gamma = \min_i y_i \langle w^{\star}, x_i \rangle$，并令$w = \frac{w^{\star}}{\gamma}$。因此，对于所有$i \geq 1$，有
 \[
-y_{i}\langle w,x_{i}\rangle=\frac{1}{\gamma}y_{i}\langle w^{\star},x_{i}\rangle\geq 1.
+y_i \langle w, x_i \rangle = \frac{1}{\gamma} y_i \langle w^{\star}, x_i \rangle \geq 1.
 \]
 故我们证明了存在一个满足以下条件的向量
 \[
-y_{i}\langle w,x_{i}\rangle\geq 1,\quad\forall i=1,\ldots,m.
+y_i \langle w, x_i \rangle \geq 1, \quad \forall i = 1, \ldots, m.
 \]
 显然，这样的向量是一个ERM预测器。
 
-% 第5张图内容：转化为线性规划问题
-为找到满足此方程的向量，我们可以将其形式上表示为一个线性规划问题，具体如下：设$A$为一个$m\times d$矩阵，其行是实例乘以$y_{i}$，$A$的第$i$行是向量$y_{i}x_{i}$，$v=(1,1,\ldots,1)\in \mathbb{R}^{m}$，则原方程可重写为：
+为找到满足此方程的向量，我们可以将其形式上表示为一个线性规划问题，具体如下：设$A$为一个$m \times d$矩阵，其行是实例乘以$y_i$，$A$的第$i$行是向量$y_i x_i$，$v = (1, 1, \ldots, 1) \in \mathbb{R}^{m}$，则原方程可重写为：
 \[
-Aw\geq v.
+Aw \geq v.
 \]
-线性规划形式要求一个最大化目标，但所有满足约束条件的$w$都是等价的输出假设候选。因此，我们设置一个"哑元"目标函数$u=(0,\ldots,0)\in \mathbb{R}^{d}$。
+线性规划形式要求一个最大化目标，但所有满足约束条件的$w$都是等价的输出假设候选。因此，我们设置一个"哑元"目标函数$u = (0, \ldots, 0) \in \mathbb{R}^{d}$。
 
-% 第6张图内容：感知器算法标题
 \vspace{1em}
 \noindent\textbf{二、半空间感知器算法}
 
-% 第7张图内容：感知器算法描述
-ERM规则的一种不同实现方式是感知器算法。感知器算法是一种迭代算法，用于构建一系列向量$w^{(1)},w^{(2)},\ldots$。初始时，$w^{(1)}$被设定为全为零的向量。在$t$轮迭代中，感知器会找到一个被$w^{(t)}$错误标记的样本$i$，即$y_{i}\langle w^{(t)},x_{i}\rangle<0$的样本。
-
-% 第8张图内容：感知器更新规则
-然后，感知器通过向$w^{(t)}$中添加被标记为$y_{i}$的样本$x_{i}$的值$y_{i}x_{i}$来更新$w^{(t)}$，即$w^{(t+1)}=w^{(t)}+y_{i}x_{i}$。注意的是，我们的目标是确保对所有$i$而言，$y_{i}\langle w,x_{i}\rangle>0$。由
+ERM规则的一种不同实现方式是感知器算法。感知器算法是一种迭代算法，用于构建一系列向量$w^{(1)}, w^{(2)}, \ldots$。初始时，$w^{(1)}$被设定为全为零的向量。在$t$轮迭代中，感知器会找到一个被$w^{(t)}$错误标记的样本$i$，即$y_i \langle w^{(t)}, x_i \rangle < 0$的样本。然后，感知器通过向$w^{(t)}$中添加被标记为$y_i$的样本$x_i$的值$y_i x_i$来更新$w^{(t)}$，即$w^{(t+1)} = w^{(t)} + y_i x_i$。注意的是，我们的目标是确保对所有$i$而言，$y_i \langle w, x_i \rangle > 0$。由
 \[
-y_{i}\langle w^{(t+1)},x_{i}\rangle=y_{i}\langle w^{(t)}+y_{i}x_{i},x_{i}\rangle=y_{i}\langle w^{(t)},x_{i}\rangle+\|x_{i}\|^{2}.
+y_i \langle w^{(t+1)}, x_i \rangle = y_i \langle w^{(t)} + y_i x_i, x_i \rangle = y_i \langle w^{(t)}, x_i \rangle + \|x_i\|^2.
 \]
 因此，感知器的更新引导预测器在第$i$个示例上预测"更正确"。
 
-% 第9张图内容：Batch Perceptron伪代码
 \begin{verbatim}
 Batch Perceptron
 input: A training set (x_1, y_1), ..., (x_m, y_m)
@@ -103,124 +87,116 @@ for t = 1, 2, ...
 
 以下定理保证，在可分的情况下，感知器算法在所有样本点被正确分类时停止。
 
-\textbf{定理} 设 $(x_1, y_1), (x_2, y_2), \cdots, (x_m, y_m)$ 是可分的，
-\[ B = \min\{\|w\| : \forall i \in \{1, 2, \cdots, m\}, y_i \langle w, x_i \rangle \geq 1\}, \]
-\[ R = \max \|x_i\|, \]
-则感知器算法至多会在 $(RB)^2$ 轮迭代后停止，且当算法停止时，有
-\[ y_i \langle w^{(T+1)}, x_i \rangle \geq 0, \forall i \in \{1, 2, \cdots, m\} \]
+\begin{theorem}
+设$(x_1, y_1), (x_2, y_2), \cdots, (x_m, y_m)$是可分的，
+\[
+B = \min\{\|w\| : \forall i \in \{1, 2, \cdots, m\}, y_i \langle w, x_i \rangle \geq 1\},
+\]
+\[
+R = \max \|x_i\|,
+\]
+则感知器算法至多会在$(RB)^2$轮迭代后停止，且当算法停止时，有
+\[
+y_i \langle w^{(T+1)}, x_i \rangle \geq 0, \forall i \in \{1, 2, \cdots, m\}.
+\]
+\end{theorem}
 
-\vspace{1em}
+\begin{proof}
+根据停止条件的定义，如果感知器停止运行，那么它必定已将所有示例进行了区分。
 
-\textbf{证明：}根据停止条件的定义，如果感知器停止运行，那么它必定已将所有示例进行了区分。
+我们将证明，如果感知器运行了$T$轮迭代，那么必定满足$T \leq (RB)^2$的条件，这也就意味着感知器必须在至多$(RB)^2$轮迭代后停止运行。
 
-我们将证明，如果感知器运行了 $T$ 轮迭代，那么必定满足 $T \leq (RB)^2$ 的条件，这也就意味着感知器必须在至多 $(RB)^2$ 轮迭代后停止运行。
+设$w^*$是满足$B$定义中最小值的向量，即对于所有$i$，$y_i \langle w^*, x_i \rangle \geq 1$，且在所有满足这些约束的向量中，$w^*$具有最小范数。
 
-设 $w^*$ 是满足 $B$ 定义中最小值的向量，即对于所有 $i$，$y_i \langle w^*, x_i \rangle \geq 1$，且在所有满足这些约束的向量中，$w^*$ 具有最小范数。
+证明的思路是：在执行$T$次迭代后，$w^*$与$w^{(T+1)}$之间的夹角余弦值至少为$\frac{\sqrt{T}}{RB}$，也即我们将证明
+\[
+\frac{\langle w^*, w^{(T+1)} \rangle}{\|w^*\| \|w^{(T+1)}\|} \geq \frac{\sqrt{T}}{RB}.
+\]
+由柯西-施瓦茨不等式，上式左端最大为1。因此，上式成立将意味着
+\[
+1 \geq \frac{\sqrt{T}}{RB} \Rightarrow T \leq (RB)^2.
+\]
 
-\vspace{1em}
-
-证明的思路是：在执行 $T$ 次迭代后，$w^*$ 与 $w^{(T+1)}$ 之间的夹角余弦值至少为 $\frac{\sqrt{T}}{RB}$，也即我们将证明
-\[ \frac{\langle w^*, w^{(T+1)} \rangle}{\|w^*\| \|w^{(T+1)}\|} \geq \frac{\sqrt{T}}{RB}. \]
-由柯西-施瓦茨不等式，上式左端最大为 1。因此，上式成立将意味着
-\[ 1 \geq \frac{\sqrt{T}}{RB} \Rightarrow T \leq (RB)^2. \]
-
-\vspace{1em}
-
-我们首先证明 $\langle w^*, w^{(T+1)} \rangle \geq T$。
-
-实际上，在第一次迭代时，$w^{(1)} = (0, \cdots, 0)$，因此 $\langle w^*, w^{(1)} \rangle = 0$；而在第 $t$ 次迭代时，如果我们更新示例 $(x_i, y_i)$，则有：
+我们首先证明$\langle w^*, w^{(T+1)} \rangle \geq T$。实际上，在第一次迭代时，$w^{(1)} = (0, \cdots, 0)$，因此$\langle w^*, w^{(1)} \rangle = 0$；而在第$t$次迭代时，如果我们更新示例$(x_i, y_i)$，则有：
 \begin{align*}
 \langle w^*, w^{(t+1)} \rangle - \langle w^*, w^{(t)} \rangle &= \langle w^*, w^{(t+1)} - w^{(t)} \rangle \\
 &= \langle w^*, y_i x_i \rangle = y_i \langle w^*, x_i \rangle \\
 &\geq 1.
 \end{align*}
-因此，在执行 $T$ 次迭代后，我们得到：
-\[ \langle w^*, w^{(T+1)} \rangle = \sum_{t=1}^{T} \left( \langle w^*, w^{(t+1)} \rangle - \langle w^*, w^{(t)} \rangle \right) \geq T. \]
+因此，在执行$T$次迭代后，我们得到：
+\[
+\langle w^*, w^{(T+1)} \rangle = \sum_{t=1}^{T} \left( \langle w^*, w^{(t+1)} \rangle - \langle w^*, w^{(t)} \rangle \right) \geq T.
+\]
 
-\vspace{1em}
-
-接下来，我们对 $\|w^{(T+1)}\|^2$ 进行上界估计。
-对于每次迭代 $t$，我们有
+接下来，我们对$\|w^{(T+1)}\|^2$进行上界估计。对于每次迭代$t$，我们有
 \begin{align*}
 \|w^{(t+1)}\|^2 &= \|w^{(t)} + y_i x_i\|^2 \\
 &= \|w^{(t)}\|^2 + 2 y_i \langle w^{(t)}, x_i \rangle + y_i^2 \|x_i\|^2 \\
 &\leq \|w^{(t)}\|^2 + R^2.
 \end{align*}
-其中最后一个不等式是由于这样一个事实：实例 $i$ 必然满足条件 $y_i \langle w^{(t)}, x_i \rangle \leq 0$ 且 $x_i$ 的范数最多为 $R$。
+其中最后一个不等式是由于这样一个事实：实例$i$必然满足条件$y_i \langle w^{(t)}, x_i \rangle \leq 0$且$x_i$的范数最多为$R$。
 
-\vspace{1em}
+由于$\|w^{(1)}\|^2 = 0$，如果我们对$T$个迭代周期重复使用上式，便可得出如下结果：
+\[
+\|w^{(T+1)}\|^2 \leq TR^2 \Rightarrow \|w^{(T+1)}\| \leq \sqrt{T}R.
+\]
 
-由于 $\|w^{(1)}\|^2 = 0$，如果我们对 $T$ 个迭代周期重复使用上式，便可得出如下结果：
-\[ \|w^{(T+1)}\|^2 \leq TR^2 \Rightarrow \|w^{(T+1)}\| \leq \sqrt{TR}. \]
-
-结合上面两个结果，并利用 $B = \|w^*\|$，可得
-\[ \frac{\langle w^{(T+1)}, w^* \rangle}{\|w^*\| \|w^{(T+1)}\|} \geq \frac{T}{B\sqrt{TR}} = \frac{\sqrt{T}}{BR}. \]
+结合上面两个结果，并利用$B = \|w^*\|$，可得
+\[
+\frac{\langle w^{(T+1)}, w^* \rangle}{\|w^*\| \|w^{(T+1)}\|} \geq \frac{T}{B\sqrt{T}R} = \frac{\sqrt{T}}{BR}.
+\]
 从而得证。
+\end{proof}
 
-\vspace{2em}
+为了计算半空间的VC维度，我们从齐次情况开始。
 
-为了计算半空间的 VC 维度，我们从齐次情况开始。
+\begin{theorem}
+$\mathbb{R}^d$中齐次半空间的VC维度为$d$。
+\end{theorem}
 
-\textbf{定理} $\mathbb{R}^d$ 中齐次半空间的 VC 维度为 $d$。
+\begin{proof}
+首先考虑一组向量$e_1, e_2, \cdots, e_d$，其中对于每一个$i$，向量$e_i$均为全零向量，仅在$i$坐标上为1。这一集合会被齐次半空间类打散。实际上，对于每一种标注$y_1, y_2, \cdots, y_d$，设$w = (y_1, y_2, \cdots, y_d)$，则对于所有$i$，均有
+\[
+\langle w, e_i \rangle = y_i.
+\]
 
-\textbf{证明：}首先考虑一组向量 $e_1, e_2, \cdots, e_d$，其中对于每一个 $i$，向量 $e_i$ 均为全零向量，仅在 $i$ 坐标上为 1。
+设$x_1, x_2, \cdots, x_{d+1}$为$\mathbb{R}^d$中的$d+1$个向量，那么必定存在实数$a_1, a_2, \cdots, a_{d+1}$（其中并非所有数都为零），使得
+\[
+\sum_{i=1}^{d+1} a_i x_i = 0.
+\]
 
-这一集合会被齐次半空间类打散。
+设$I = \{i : a_i > 0\}$和$J = \{j : a_j < 0\}$。$I$或$J$至少有一个非空集。我们先假设两者均为非空集，则有
+\[
+\sum_{i \in I} a_i x_i = \sum_{j \in J} |a_j| x_j.
+\]
 
-实际上，对于每一种标注 $y_1, y_2, \cdots, y_d$，设 $w = (y_1, y_2, \cdots, y_d)$，则对于所有 $i$，均有
-\[ \langle w, e_i \rangle = y_i. \]
+设$x_1, x_2, \cdots, x_{d+1}$被齐次半空间类打散。则一定存在一个向量$w$，使得对于所有$i \in I$有$\langle w, x_i \rangle > 0$，而对于每个$j \in J$有$\langle w, x_j \rangle < 0$。由此可得
+\[
+0 < \sum_{i \in I} a_i \langle x_i, w \rangle = \left\langle \sum_{i \in I} a_i x_i, w \right\rangle = \left\langle \sum_{j \in J} |a_j| x_j, w \right\rangle = \sum_{j \in J} |a_j| \langle x_j, w \rangle < 0,
+\]
+矛盾。如果$J$（或$I$）为空集，那么最右边的（或最左边的）不等式应被替换为等式，但这同样会导致矛盾。
+\end{proof}
 
-\vspace{1em}
+\begin{theorem}
+$\mathbb{R}^d$中非齐次半空间的VC维度为$d+1$。
+\end{theorem}
 
-设 $x_1, x_2, \cdots, x_{d+1}$ 为 $\mathbb{R}^d$ 中的 $d+1$ 个向量，那么必定存在实数 $a_1, a_2, \cdots, a_{d+1}$（其中并非所有数都为零），使得
-\[ \sum_{i=1}^{d+1} a_i x_i = 0. \]
+\begin{proof}
+首先，正如上面定理的证明中所见的那样，可以验证由向量$0, e_1, e_2, \cdots, e_d$组成的集合被非齐次半空间所打散。
 
-设 $I = \{i : a_i > 0\}$ 和 $J = \{j : a_j < 0\}$。$I$ 或 $J$ 至少有一个非空集。
+其次假设向量$x_1, x_2, \cdots, x_{d+2}$已被非齐次半空间打散。然而，通过前面所展示的推导过程，可以推导出$\mathbb{R}^{d+1}$中存在$d+2$个向量被齐次半空间打散。但这与上面的定理相矛盾。
+\end{proof}
 
-我们先假设两者均为非空集，则有
-\[ \sum_{i \in I} a_i x_i = \sum_{j \in J} |a_j| x_j. \]
+\section*{一、线性回归}
 
-\vspace{1em}
-
-设 $x_1, x_2, \cdots, x_{d+1}$ 被齐次半空间类打散。
-
-则一定存在一个向量 $w$，使得对于所有 $i \in I$ 有 $\langle w, x_i \rangle > 0$，而对于每个 $j \in J$ 有 $\langle w, x_j \rangle < 0$。
-
-由此可得
-\[ 0 < \sum_{i \in I} a_i \langle x_i, w \rangle = \left\langle \sum_{i \in I} a_i x_i, w \right\rangle = \left\langle \sum_{j \in J} |a_j| x_j, w \right\rangle = \sum_{j \in J} |a_j| \langle x_j, w \rangle < 0, \]
-矛盾。
-
-如果 $J$（或 $I$）为空集，那么最右边的（或最左边的）不等式应被替换为等式，但这同样会导致矛盾。
-
-% 第1张图内容：齐次半空间VC维度定理
-\textbf{定理} $\mathbb{R}^d$中非齐次半空间的VC维度为$d+1$。
-
-\textbf{证明：}首先，正如上面定理的证明中所见的那样，可以验证由向量$0, e_1, e_2, \cdots, e_d$组成的集合被非齐次半空间所打散。
-
-其次假设向量$x_1, x_2, \cdots, x_{d+2}$已被非齐次半空间打散。
-
-然而，通过前面所展示的推导过程，可以推导出$\mathbb{R}^{d+1}$中存在$d+2$个向量被齐次半空间打散。但这与上面的定理相矛盾。
-
-% 第2张图内容：线性回归定义与损失函数
-线性回归是一种常见的统计学工具，用于建模某些``解释性''变量与某些实值结果之间的关系。
-
-将其视为一个学习问题，领域集$X$是$\mathbb{R}^d$的一个子集（其中$d$为某个特定值），而标签集$Y$则是实数集。
-
-我们希望能学习一个线性函数$h: \mathbb{R}^d \to \mathbb{R}$，该函数能够准确地拟合变量间的关系（例如，预测婴儿的体重作为其年龄和出生体重的函数）。
+线性回归是一种常见的统计学工具，用于建模某些"解释性"变量与某些实值结果之间的关系。将其视为一个学习问题，领域集$X$是$\mathbb{R}^d$的一个子集（其中$d$为某个特定值），而标签集$Y$则是实数集。我们希望能学习一个线性函数$h: \mathbb{R}^d \to \mathbb{R}$，该函数能够准确地拟合变量间的关系（例如，预测婴儿的体重作为其年龄和出生体重的函数）。
 
 线性回归预测器的假设类是线性函数集合
 \[
 \mathcal{H}_{reg} = L_d = \{x \mapsto \langle w, x \rangle + b : w \in \mathbb{R}^d, b \in \mathbb{R}\}.
 \]
 
-% 第3张图内容：平方损失函数与经验风险
-我们需要为回归任务定义一个损失函数。
-
-尽管在分类任务中损失的定义较为直接，因为$\ell(h, (x, y))$仅表明$h(x)$是否正确预测了$y$的结果，
-
-但在回归任务中，如果婴儿的体重为3公斤，那么预测值3.00001公斤和4公斤均属于``错误''结果，但我们显然会更倾向于前者而非后者。
-
-因此，我们需要明确界定因$h(x)$与$y$之间的差异而应受到的``惩罚''程度。
+我们需要为回归任务定义一个损失函数。尽管在分类任务中损失的定义较为直接，因为$\ell(h, (x, y))$仅表明$h(x)$是否正确预测了$y$的结果，但在回归任务中，如果婴儿的体重为3公斤，那么预测值3.00001公斤和4公斤均属于"错误"结果，但我们显然会更倾向于前者而非后者。因此，我们需要明确界定因$h(x)$与$y$之间的差异而应受到的"惩罚"程度。
 
 一种常见的做法是使用平方损失函数，即：
 \[
@@ -232,38 +208,23 @@ for t = 1, 2, ...
 L_S(h) = \frac{1}{m} \sum_{i=1}^{m} (h(x_i) - y_i)^2.
 \]
 
-稍后我们将探讨如何针对平方损失来实施线性回归的ERM规则。
+稍后我们将探讨如何针对平方损失来实施线性回归的ERM规则。当然，还可以使用多种其他损失函数（例如：绝对值损失函数$\ell(h, (x, y)) = |h(x) - y|$）。对于绝对值损失函数的ERM规则，可通过线性规划方法来实现。
 
-当然，还可以使用多种其他损失函数（例如：绝对值损失函数
+\begin{remark}
+由于线性回归并非二分类预测任务，我们无法利用VC维数来分析其样本复杂度。对线性回归样本复杂度的一种可能分析方法是借助"离散化技巧"，即：如果我们使用有限位（例如64位浮点表示法）来表征向量$w$中的每个元素以及偏置项$b$，则假设类将变得有限，其规模最多为$2^{64(d+1)}$。
+\end{remark}
+
+最小二乘法是一种算法，它能够针对假设类中的线性回归预测器就平方损失问题求解ERM（经验风险最小化）问题。针对此类预测器，给定一个训练集$S$，并使用$L_d$的齐次版本，ERM问题旨在寻找：
 \[
-\ell(h, (x, y)) = |h(x) - y|
-\]
-对于绝对值损失函数的ERM规则，可通过线性规划方法来实现。
-
-% 第4张图内容：最小二乘法与离散化技巧
-注意：
-
-由于线性回归并非二分类预测任务，我们无法利用VC维数来分析其样本复杂度。
-
-对线性回归样本复杂度的一种可能分析方法是借助``离散化技巧''，即：
-
-如果我们使用有限位（例如64位浮点表示法）来表征向量$w$中的每个元素以及偏置项$b$，则假设类将变得有限，其规模最多为$2^{64(d+1)}$。
-
-最小二乘法是一种算法，它能够针对假设类中的线性回归预测器就平方损失问题求解ERM（经验风险最小化）问题。
-
-针对此类预测器，给定一个训练集$S$，并使用$L_d$的齐次版本，ERM问题旨在寻找：
-\[
-\arg\min_w L_S(h_w) = \arg\min_w \frac{1}{m} \sum_{i=1}^{m} ((w, x_i) - y_i)^2.
+\arg\min_w L_S(h_w) = \arg\min_w \frac{1}{m} \sum_{i=1}^{m} (\langle w, x_i \rangle - y_i)^2.
 \]
 
-为了解决这个问题，我们计算目标函数的梯度并与零进行比较。
-
-也就是说，我们需要求解
+为了解决这个问题，我们计算目标函数的梯度并与零进行比较。也就是说，我们需要求解
 \[
-\frac{2}{m} \sum_{i=1}^{m} ((w, x_i) - y_i) x_i = 0.
+\frac{2}{m} \sum_{i=1}^{m} (\langle w, x_i \rangle - y_i) x_i = 0.
 \]
 
-我们可以将问题重写为$Aw=b$的形式，其中
+我们可以将问题重写为$Aw = b$的形式，其中
 \[
 A = \left( \sum_{i=1}^{m} x_i x_i^T \right), \quad b = \sum_{i=1}^{m} y_i x_i.
 \]
@@ -273,104 +234,62 @@ A = \left( \sum_{i=1}^{m} x_i x_i^T \right), \quad b = \sum_{i=1}^{m} y_i x_i.
 w = A^{-1}b.
 \]
 
-$A$不具备可逆性的情况需要用到线性代数中的几种标准工具。
+$A$不具备可逆性的情况需要用到线性代数中的几种标准工具。可以证明，如果训练样本并未覆盖$\mathbb{R}^d$的整个空间，那么$A$便不具备可逆性。然而，我们总能找到该方程组$Aw = b$的解，因为$b \in R(A)$。
 
-% 第1张图内容：使用伪逆矩阵求解线性回归
-可以证明，如果训练样本并未覆盖 $\mathbb{R}^d$ 的整个空间，那么 $A$ 便不具备可逆性。
-然而，我们总能找到该方程组 $Aw=b$ 的解，因为 $b \in R(A)$。
-
-实际上，由于 $A$ 是对称的，我们可以通过其特征值分解将其表示为 $A = VDV^T$，其中 $D$ 为对角矩阵，$V$ 为正交矩阵（即 $V^TV$ 为单位 $d \times d$ 矩阵）。
-
-% 第2张图内容：定义D+矩阵及伪逆解
-将 $D^+$ 定义为如下对角矩阵：
-若 $D_{i,i} = 0$，则 $D^+_{i,i} = 0$；否则 $D^+_{i,i} = \frac{1}{D_{i,i}}$。
-
-定义：$\hat{w} = A^+ b$。
-
-设 $v_i$ 表示 $V$ 的第 $i$ 列，则有
+实际上，由于$A$是对称的，我们可以通过其特征值分解将其表示为$A = VDV^T$，其中$D$为对角矩阵，$V$为正交矩阵（即$V^TV$为单位$d \times d$矩阵）。将$D^+$定义为如下对角矩阵：若$D_{i,i} = 0$，则$D^+_{i,i} = 0$；否则$D^+_{i,i} = \frac{1}{D_{i,i}}$。定义：$\hat{w} = A^+ b$。设$v_i$表示$V$的第$i$列，则有
 \[
 A\hat{w} = AA^+b = VDV^TVD^+V^Tb = VDD^+V^Tb = \sum_{i:v_{i,i} \neq 0} v_i v_i^T b.
 \]
 
-% 第3张图内容：证明解的存在性
-由于 $x_1, x_2, \cdots, x_m$ 张成空间与那些 $v_i$ 张成空间相同，且 $b$ 在 $x_i$ 张成空间内，由此可得 $A\hat{w} = b$，得证。
+由于$x_1, x_2, \cdots, x_m$张成空间与那些$v_i$张成空间相同，且$b$在$x_i$张成空间内，由此可得$A\hat{w} = b$，得证。
 
-% 第4张图内容：引入多项式回归
 \section*{二、用于多项式回归任务的线性回归}
 
-一些学习任务需要非线性预测器，例如多项式预测器。
-以一个一维 $n$ 次多项式函数为例，即
+一些学习任务需要非线性预测器，例如多项式预测器。以一个一维$n$次多项式函数为例，即
 \[
-p(x) = a_0 + a_1x + a_2x^2 + \cdots + a_nx^n
+p(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n
 \]
-其中 $(a_0, a_1, \cdots, a_n)$ 是一个大小为 $n+1$ 的系数向量。
+其中$(a_0, a_1, \cdots, a_n)$是一个大小为$n+1$的系数向量。下面，我们展示一个训练集，其使用三次多项式预测器比线性预测器拟合得更好。
 
-下面，我们展示一个训练集，其使用三次多项式预测器比线性预测器拟合得更好。
-
-% 第5张图内容：多项式回归转化为线性回归
-我们将在此聚焦于一类一维 $n$ 次多项式回归预测器，即
+我们将在此聚焦于一类一维$n$次多项式回归预测器，即
 \[
 \mathcal{H}_{poly}^n = \{ x \mapsto p(x) \},
 \]
-其中 $p$ 是一个一维多项式，其阶数为 $n$，由一组系数向量 $(a_0, a_1, \cdots, a_n)$ 来参数化表示。
-
-要将一个多项式回归问题转换为线性回归问题，我们需定义映射 $\psi: \mathbb{R} \to \mathbb{R}^{n+1}$，使得
+其中$p$是一个一维多项式，其阶数为$n$，由一组系数向量$(a_0, a_1, \cdots, a_n)$来参数化表示。要将一个多项式回归问题转换为线性回归问题，我们需定义映射$\psi: \mathbb{R} \to \mathbb{R}^{n+1}$，使得
 \[
 \psi(x) = (1, x, x^2, \cdots, x^n).
 \]
 
-% 第6张图内容：逻辑斯蒂回归定义
-在逻辑斯蒂回归中，我们需要学习一类从 $\mathbb{R}^d$ 映射到区间 $[0,1]$ 的函数 $h$。
-逻辑斯蒂回归用于分类任务时，我们可以将 $h(x)$ 解释为 $x$ 的标签为 1 的概率。
+\section*{三、逻辑斯蒂回归}
 
-与逻辑斯蒂回归相关的假设类是由 sigmoid 函数 $\phi_{sig}: \mathbb{R} \to [0,1]$ 与线性函数类 $L_d$ 复合而成的。逻辑斯蒂回归中使用的 sigmoid 函数定义如下：
+在逻辑斯蒂回归中，我们需要学习一类从$\mathbb{R}^d$映射到区间$[0,1]$的函数$h$。逻辑斯蒂回归用于分类任务时，我们可以将$h(x)$解释为$x$的标签为1的概率。与逻辑斯蒂回归相关的假设类是由sigmoid函数$\phi_{sig}: \mathbb{R} \to [0,1]$与线性函数类$L_d$复合而成的。逻辑斯蒂回归中使用的sigmoid函数定义如下：
 \[
 \phi_{sig}(z) = \frac{1}{1 + \exp(-z)}.
 \]
 
-% 第7张图内容：假设类表示及极限情况
 因此，假设类为（为了简化起见，使用齐次线性函数）
 \[
 H_{sig} = \phi_{sig} \circ L_d = \{ \mathbf{x} \mapsto \phi_{sig}(\langle \mathbf{w}, \mathbf{x} \rangle) : \mathbf{w} \in \mathbb{R}^d \}.
 \]
-注意：当 $\langle \mathbf{w}, \mathbf{x} \rangle$ 非常大时，$\phi_{sig}(\langle \mathbf{w}, \mathbf{x} \rangle)$ 接近于 1，
-而若 $\langle \mathbf{w}, \mathbf{x} \rangle$ 非常小时，$\phi_{sig}(\langle \mathbf{w}, \mathbf{x} \rangle)$ 接近于 0。
+注意：当$\langle \mathbf{w}, \mathbf{x} \rangle$非常大时，$\phi_{sig}(\langle \mathbf{w}, \mathbf{x} \rangle)$接近于1，而若$\langle \mathbf{w}, \mathbf{x} \rangle$非常小时，$\phi_{sig}(\langle \mathbf{w}, \mathbf{x} \rangle)$接近于0。
 
+回想起来对应于向量$w$的半空间假设类预测值为$\text{sign}(\langle w, x \rangle)$，当$|\langle w, x \rangle|$较大时，半空间假设与逻辑斯蒂假设的预测结果非常相似。当$|\langle w, x \rangle|$接近0时，$\phi_{sig}(\langle w, x \rangle) \approx 1/2$。逻辑斯蒂假设对标签值并不确定，其猜测标签为$\text{sign}(\langle w, x \rangle)$的概率略高于50\%。相比之下，半空间假设始终会输出一种确定性的预测结果，要么是1，要么是-1，即便$\langle w, x \rangle$非常接近于0。
 
-% 第1张图内容：逻辑斯蒂回归与半空间假设类的区别
-回想起来对应于向量 $w$ 的半空间假设类预测值为 $\text{sign}(\langle w, x \rangle)$，当 $|\langle w, x \rangle|$ 较大时，半空间假设与逻辑斯蒂假设的预测结果非常相似。
-
-当 $|\langle w, x \rangle|$ 接近 0 时，$\phi_{sig}(\langle w, x \rangle) \approx 1/2$。逻辑斯蒂假设对标签值并不确定，其猜测标签为 $\text{sign}(\langle w, x \rangle)$ 的概率略高于 50\%。
-
-相比之下，半空间假设始终会输出一种确定性的预测结果，要么是 1，要么是 -1，即便 $\langle w, x \rangle$ 非常接近于 0。
-
-% 第2张图内容：逻辑斯蒂损失函数定义
-因此，我们需要构造一个损失函数，也即给定的真实标签 $y \in \{\pm 1\}$，使用 $h_w(x) \in [0,1]$ 预测的损失程度。
-
-显然，我们希望 $h_w(x)$ 在 $y=1$ 时较大，而 $1-h_w(x)$ (即预测为 -1 的概率) 在 $y=-1$ 时较大。
-
-注意到：
+因此，我们需要构造一个损失函数，也即给定的真实标签$y \in \{\pm 1\}$，使用$h_w(x) \in [0,1]$预测的损失程度。显然，我们希望$h_w(x)$在$y=1$时较大，而$1-h_w(x)$（即预测为-1的概率）在$y=-1$时较大。注意到：
 \[
 1 - h_w(x) = 1 - \frac{1}{1 + \exp(-\langle w, x \rangle)} = \frac{\exp(-\langle w, x \rangle)}{1 + \exp(-\langle w, x \rangle)} = \frac{1}{1 + \exp(\langle w, x \rangle)}.
 \]
 
-% 第3张图内容：逻辑斯蒂损失函数与ERM问题
-因此，任何合理的损失函数都会随着 $\frac{1}{1 + \exp(y\langle w, x \rangle)}$ (或等价地，随着 $1 + \exp(-y\langle w, x \rangle)$) 单调递增。
-
-在逻辑斯蒂回归中使用的逻辑斯蒂损失函数会根据 $1 + \exp(-y\langle w, x \rangle)$ 的对数来对 $h_w$ 进行惩罚 (log是一个单调递增函数)，也即
+因此，任何合理的损失函数都会随着$\frac{1}{1 + \exp(y\langle w, x \rangle)}$（或等价地，随着$1 + \exp(-y\langle w, x \rangle)$）单调递增。在逻辑斯蒂回归中使用的逻辑斯蒂损失函数会根据$1 + \exp(-y\langle w, x \rangle)$的对数来对$h_w$进行惩罚（log是一个单调递增函数），也即
 \[
 \ell(h_w, (x, y)) = \log(1 + \exp(-y\langle w, x \rangle)).
 \]
-给定训练集 $S = \{(x_1, y_1), (x_2, y_2), \cdots, (x_m, y_m)\}$，则与逻辑斯蒂回归相关的 ERM 问题为
+
+给定训练集$S = \{(x_1, y_1), (x_2, y_2), \cdots, (x_m, y_m)\}$，则与逻辑斯蒂回归相关的ERM问题为
 \[
 \arg\min_{w \in \mathbb{R}^d} \frac{1}{m} \sum_{i=1}^{m} \log(1 + \exp(-y_i \langle w, x_i \rangle)).
 \]
 
-逻辑斯蒂损失函数的优势在于它相对于 $w$ 而言是一个凸函数；
-因此，利用标准方法可以高效地解决 ERM 问题。
+逻辑斯蒂损失函数的优势在于它相对于$w$而言是一个凸函数；因此，利用标准方法可以高效地解决ERM问题。我们将在后续章节中探讨如何通过用凸函数来学习，并特别设计一种用于最小化凸函数的简单算法。
 
-我们将在后续章节中探讨如何通过用凸函数来学习，并特别设计一种用于最小化凸函数的简单算法。
-
-% 第4张图内容：Boosting方法的动机与目标
 如此一来，学习器便面临在这两种考量之间做出合理权衡的问题。
-
