@@ -1,543 +1,72 @@
+% chapter10.tex
 \chapter{优化}
 
-学习的目标在于最小化风险函数$L_{\mathcal{D}}(h) = \mathbb{E}_{z \sim D}[\ell(h, z)]$。我们无法直接最小化风险函数，因为它依赖于未知的分布$D$。
-
-我们已探讨了依赖于经验风险的学习方法，即首先抽取一个训练集$S$，并定义经验风险函数$L_S(h)$。然后，学习器根据$L_S(h)$的值选择假设。
-
-例如，经验风险最小化规则告诉我们应选择能在假设类$\mathcal{H}$中使$L_S(h)$达到最小值的假设。
-
-或者我们曾讨论过正则风险最小化方法，其中我们选取一个假设，该假设能最小化$L_S(h)$和一个作用于$h$的正则化函数。
-
-我们将描述并分析一种截然不同的学习方法：随机梯度下降(SGD)。
-
-我们将聚焦于重要的凸学习问题，假设为来自凸假设类$\mathcal{H}$的向量$w$。
-
-在SGD中，我们尝试直接使用梯度下降过程来最小化风险函数$L_{\mathcal{D}}(w)$。
-
-梯度下降是一种迭代优化过程，每步我们都会通过沿着目标函数在当前被最小化点处负梯度方向取一个步长来逐步提高解的精度。
-
-在我们所处理的情形中，我们将极小化风险函数。由于我们并不知道分布$D$的信息，因此也无法得知$L_{\mathcal{D}}(w)$的梯度。
-
-SGD算法通过允许优化过程沿着一个随机方向(只要该方向的期望恰好为负梯度方向即可)来规避这一问题。
-
-而且，正如我们将要看到的，虽然我们并没有分布$D$的信息，但是找到某个期望与负梯度方向相符的随机方向也是比较容易的。
-
-在凸学习问题的背景下，SGD相对于正则风险最小化学习规则的优势在于，SGD是一种高效的算法，只需寥寥几行代码即可实现，同时仍能保持与正则风险最小化规则相同的样本复杂度。
-
-SGD的简洁性还使得我们能够在无法应用基于经验风险的方法的情况下使用它。
-
-我们将介绍基本的梯度下降算法，并分析其在凸-Lipschitz函数上的收敛速度。
-
-随后，引入次梯度概念，并证明梯度下降法也可适用于非可微函数。
-
-阐述随机梯度下降算法及其若干实用的变体，证明SGD的期望收敛速度与梯度下降的速度相当。
-
-最后，探讨SGD在学习问题中的应用情况。
+学习的目标是最小化风险函数$L_{\mathcal{D}}(h) = \mathbb{E}_{z \sim D}[\ell(h, z)]$。由于分布$D$未知，我们依赖经验风险$L_S(h)$或正则风险最小化方法。本章介绍另一种截然不同的方法：\textbf{随机梯度下降（SGD）}。
 
 \section{梯度下降}
-在描述随机梯度下降方法之前，我们先介绍用于最小化可微凸函数$f(w)$的标准梯度下降方法。
 
-一个可微函数$f: \mathbb{R}^d \to \mathbb{R}$在点$w$处的梯度
+可微凸函数$f: \mathbb{R}^d \to \mathbb{R}$在点$w$处的梯度为
 \[
-\nabla f(w) = \left(\frac{\partial f(w)}{\partial w[1]}, \ldots, \frac{\partial f(w)}{\partial w[d]}\right),
+\nabla f(w) = \left(\frac{\partial f(w)}{\partial w[1]}, \ldots, \frac{\partial f(w)}{\partial w[d]}\right).
 \]
-梯度下降法是一种迭代算法。首先以$w^{(1)}$(例如$w^{(1)} = 0$)作为初始值，然后，在每次迭代中，我们朝着当前点处负梯度方向按步长前进一步，即更新步骤为：
+梯度下降法以$w^{(1)} = 0$初始化，每步沿负梯度方向更新：
 \[
-w^{(t+1)} = w^{(t)} - \eta 
-abla f(w^{(t)}),
+w^{(t+1)} = w^{(t)} - \eta \nabla f(w^{(t)}),
 \]
-(1)
+其中$\eta > 0$为步长参数。经过$T$次迭代后，算法输出平均向量$\bar{w} = \frac{1}{T} \sum_{t=1}^T w^{(t)}$。输出结果也可以是最后一个向量$w^T$或表现最优的向量$\argmin_{t \in [T]} f(w^{(t)})$。
 
-其中$\eta > 0$是一个参数。
+由$f$的凸性，有$f(\bar{w}) - f(w^*) \leq \frac{1}{T} \sum_{t=1}^T \langle w^{(t)} - w^*, \nabla f(w^{(t)}) \rangle$。
 
-由于梯度方向是$f$在$w^{(t)}$附近增长速率最大的方向，在负梯度方向上按步长前进一步会降低函数值。
-
-最终，经过$T$次迭代后，算法会输出平均向量 $\bar{w} = \frac{1}{T} \sum_{t=1}^T w^{(t)}$。输出结果也可以是最后一个向量$w^T$或是表现最优的向量 $\argmin_{t \in [T]} f(w^{(t)})$。
-
-取平均值尤为有用，特别是将梯度下降法推广至非可微函数以及随机情况的时候。
-
-另一种推导方法是使用泰勒近似，$f$在$w$处的梯度给出了$f$在$w$附近的一阶泰勒近似
-\[
-f(u) \approx f(w) + \langle u - w, 
-abla f(w) \rangle
-\]
-当$f$为凸函数时，此近似值为其下界估计，即
-\[
-f(u) \geq f(w) + \langle u - w, 
-abla f(w) \rangle.
-\]
-因此，当$w$接近$w^{(t)}$时，有
-\[
-f(w) \approx f(w^{(t)}) + \langle w - w^{(t)}, 
-abla f(w^{(t)}) \rangle
-\]
-由此我们可以最小化$f(w)$的近似值。
-
-然而对于远离$w^{(t)}$的$w$而言，这种近似可能失效。
-
-因此，我们希望能同时最小化$w$与$w^{(t)}$之间的距离以及$f$在$w^{(t)}$附近的近似值。
-
-如果参数$\eta$能够控制这两个项之间的平衡，我们便能得出更新规则
-\[
-w^{(t+1)} = \argmin_w \frac{1}{2}\|w - w^{(t)}\|^2 + \eta \left( f(w^{(t)}) + \langle w - w^{(t)}, 
-abla f(w^{(t)}) \rangle \right).
-\]
-通过对$w$求导并将其与零比较，可得到与(1)相同的更新规则。
-
-根据$\bar{w}$的定义并结合Jensen不等式，有
-\[
-f(\bar{w}) - f(w^*) = f\left( \frac{1}{T} \sum_{t=1}^T w^{(t)} \right) - f(w^*)
-\]
-\[
-\leq \frac{1}{T} \sum_{t=1}^T \left( f(w^{(t)}) - f(w^*) \right)
-\]
-\[
-= \frac{1}{T} \sum_{t=1}^T \left( f(w^{(t)}) - f(w^*) \right).
-\]
-对于每一个$t$，由$f$的凸性，有
-\[
-f(w^{(t)}) - f(w^*) \leq \langle w^{(t)} - w^*, 
-abla f(w^{(t)}) \rangle.
-\]
-从而可得
-\[
-f(\bar{w}) - f(w^*) \leq \frac{1}{T} \sum_{t=1}^T \langle w^{(t)} - w^*, 
-abla f(w^{(t)}) \rangle.
-\]
-为了估计右侧的上界，先介绍以下定理。
-
-\noindent\textbf{定理 1} 设$v_1, v_2, \ldots, v_T$是任意向量序列，任何初始化为$w^{(1)} = 0$并具有如下形式更新规则
-\[
-w^{(t+1)} = w^{(t)} - \eta v_t
-\]
-的算法满足：
+\begin{theorem}[梯度下降收敛性]
+设$v_1, \ldots, v_T$是任意向量序列，算法$w^{(1)} = 0$，$w^{(t+1)} = w^{(t)} - \eta v_t$满足：
 \[
 \sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle \leq \frac{\|w^*\|^2}{2\eta} + \frac{\eta}{2} \sum_{t=1}^T \|v_t\|^2.
 \]
-特别地，对于每一个$B, \rho > 0$，如果对所有$t$满足$\|v_t\| \leq \rho$，并且设$\eta = \sqrt{\frac{B^2}{\rho^2 T}}$，则对于每个满足$\|w^*\| \leq B$的$w^*$，有
+特别地，对所有$t$有$\|v_t\| \leq \rho$且$\|w^*\| \leq B$，取$\eta = \sqrt{\frac{B^2}{\rho^2 T}}$，则
 \[
 \frac{1}{T} \sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle \leq \frac{B\rho}{\sqrt{T}}.
 \]
-这证明了定理的第一部分。
+\end{theorem}
 
-第二部分则可由$\|w^*\| \leq B$、 $\|v_t\| \leq \rho$、 $\eta = \sqrt{\frac{B^2}{\rho^2 T}}$得到。
-
-定理适用于梯度下降算法 （令 $v_t = 
-abla f(w^{(t)})$）
-
-如果$f$是$\rho$-Lipschitz函数，则 $\|
-abla f(w^{(t)})\| \leq \rho$. 由此可得以下定理。
-
-\noindent\textbf{证明：} 使用配方法可得
-\[
-\langle w^{(t)} - w^*, v_t \rangle = \frac{1}{\eta} \langle w^{(t)} - w^*, \eta v_t \rangle
-\]
-\[
-= \frac{1}{\eta} \langle w^{(t)} - w^*, w^{(t)} - w^{(t+1)} \rangle
-\]
-\[
-= \frac{1}{2\eta} ( -\|w^{(t)} - w^* - \eta v_t\|^2 + \|w^{(t)} - w^*\|^2 + \eta^2 \|v_t\|^2 )
-\]
-\[
-= \frac{1}{2\eta} ( -\|w^{(t+1)} - w^*\|^2 + \|w^{(t)} - w^*\|^2 + \eta^2 \|v_t\|^2 ),
-\]
-对$t$求和得到
-\[
-\sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle = \frac{1}{2\eta} \sum_{t=1}^T (-\|w^{(t+1)} - w^*\|^2 + \|w^{(t)} - w^*\|^2) + \frac{\eta}{2} \sum_{t=1}^T \|v_t\|^2.
-\]
-右侧第一个求和项的和为
-\[
-\|w^{(1)} - w^*\|^2 - \|w^{(T+1)} - w^*\|^2.
-\]
-代入可得
+\begin{proof}
+由配方法：
+\begin{align*}
+\langle w^{(t)} - w^*, v_t \rangle &= \frac{1}{\eta} \langle w^{(t)} - w^*, \eta v_t \rangle \\
+&= \frac{1}{2\eta} ( -\|w^{(t+1)} - w^*\|^2 + \|w^{(t)} - w^*\|^2 + \eta^2 \|v_t\|^2 ).
+\end{align*}
+对$t$求和得：
 \[
 \sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle = \frac{1}{2\eta} (\|w^{(1)} - w^*\|^2 - \|w^{(T+1)} - w^*\|^2) + \frac{\eta}{2} \sum_{t=1}^T \|v_t\|^2.
 \]
+代入$\|w^{(1)} - w^*\|^2 \leq B^2$、$\|v_t\| \leq \rho$、$\eta = \sqrt{B^2/(\rho^2 T)}$可得结论。
+\end{proof}
 
+\noindent 将$v_t = \nabla f(w^{(t)})$代入，若$f$是$\rho$-Lipschitz函数，则$\|\nabla f(w^{(t)})\| \leq \rho$，梯度下降以$O(1/\sqrt{T})$速率收敛。
 
-其中$\eta > 0$是一个参数。
+\section{随机梯度下降（SGD）}
 
-由于梯度方向是$f$在$w^{(t)}$附近增长速率最大的方向，在负梯度方向上按步长前进一步会降低函数值。
+SGD允许优化过程沿一个随机方向进行，只要该方向的期望恰好为负梯度方向。在凸学习问题背景下，SGD相对于RLM的优势在于其高效简洁的实现，以及相同的样本复杂度。
 
-最终，经过$T$次迭代后，算法会输出平均向量$\bar{w} = \frac{1}{T} \sum_{t=1}^T w^{(t)}$。输出结果也可以是最后一个向量$w^T$或是表现最优的向量$\arg\min_{t \in [T]} f(w^{(t)})$。取平均值尤为有用，特别是将梯度下降法推广至非可微函数以及随机情况的时候。
-
-另一种推导方法是使用泰勒近似，$f$在$w$处的梯度给出了$f$在$w$附近的一阶泰勒近似
+SGD更新规则：
 \[
-f(u) \approx f(w) + \langle u - w, 
-abla f(w) \rangle
+w^{(t+1)} = w^{(t)} - \eta_t v_t,
 \]
-当$f$为凸函数时，此近似值为其下界估计，即
-\[
-f(u) \geq f(w) + \langle u - w, 
-abla f(w) \rangle.
-\]
-因此，当$w$接近$w^{(t)}$时，有
-\[
-f(w) \approx f(w^{(t)}) + \langle w - w^{(t)}, 
-abla f(w^{(t)}) \rangle
-\]
-由此我们可以最小化$f(w)$的近似值。
+其中$\mathbb{E}[v_t | w^{(t)}] = \nabla f(w^{(t)})$。通常取$v_t$为某个样本上的损失梯度。
 
-然而对于远离$w^{(t)}$的$w$而言，这种近似可能失效。
+SGD的期望收敛速度与梯度下降相当，且适用于无法直接计算梯度的场景（如在线学习）。
 
-因此，我们希望能同时最小化$w$与$w^{(t)}$之间的距离以及$f$在$w^{(t)}$附近的近似值。如果参数$\eta$能够控制这两个项之间的平衡，我们便能得出更新规则
-\[
-w^{(t+1)} = \arg\min_w \frac{1}{2}\|w - w^{(t)}\|^2 + \eta \left( f(w^{(t)}) + \langle w - w^{(t)}, 
-abla f(w^{(t)}) \rangle \right).
-\]
-通过对$w$求导并将其与零比较，可得到与(1)相同的更新规则。
+\begin{center}
+\textbf{随机梯度下降（SGD）}
+\end{center}
 
-根据$\bar{w}$的定义并结合Jensen不等式，有
-\[
-f(\bar{w}) - f(w^*) = f\left( \frac{1}{T} \sum_{t=1}^T w^{(t)} \right) - f(w^*)
-\]
-\[
-\leq \frac{1}{T} \sum_{t=1}^T \left( f(w^{(t)}) - f(w^*) \right)
-\]
-\[
-= \frac{1}{T} \sum_{t=1}^T \left( f(w^{(t)}) - f(w^*) \right).
-\]
-对于每一个$t$，由$f$的凸性，有
-\[
-f(w^{(t)}) - f(w^*) \leq \langle w^{(t)} - w^*, 
-abla f(w^{(t)}) \rangle.
-\]
-从而可得
-\[
-f(\bar{w}) - f(w^*) \leq \frac{1}{T} \sum_{t=1}^T \langle w^{(t)} - w^*, 
-abla f(w^{(t)}) \rangle.
-\]
-为了估计右侧的上界，先介绍以下定理。
-
-\noindent\textbf{定理 1} 设$v_1, v_2, \ldots, v_T$是任意向量序列，任何初始化为$w^{(1)} = 0$并具有如下形式更新规则
-\[
-w^{(t+1)} = w^{(t)} - \eta v_t
-\]
-的算法满足：
-\[
-\sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle \leq \frac{\|w^*\|^2}{2\eta} + \frac{\eta}{2} \sum_{t=1}^T \|v_t\|^2.
-\]
-特别地，对于每一个$B, \rho > 0$，如果对所有$t$满足$\|v_t\| \leq \rho$，并且设$\eta = \sqrt{\frac{B^2}{\rho^2 T}}$，则对于每个满足$\|w^*\| \leq B$的$w^*$，有
-\[
-\frac{1}{T} \sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle \leq \frac{B\rho}{\sqrt{T}}.
-\]
-这证明了定理的第一部分。
-
-第二部分则可由$\|w^*\| \leq B$、 $\|v_t\| \leq \rho$、 $\eta = \sqrt{\frac{B^2}{\rho^2 T}}$得到。
-
-定理适用于梯度下降算法 （令 $v_t = \nabla f(w^{(t)})$）
-
-如果$f$是$\rho$-Lipschitz函数，则 $\|\nabla f(w^{(t)})\| \leq \rho$. 由此可得以下定理。
-
-\noindent\textbf{证明：} 使用配方法可得
-\[
-\langle w^{(t)} - w^*, v_t \rangle = \frac{1}{\eta} \langle w^{(t)} - w^*, \eta v_t \rangle
-\]
-\[
-= \frac{1}{\eta} \langle w^{(t)} - w^*, w^{(t)} - w^{(t+1)} \rangle
-\]
-\[
-= \frac{1}{2\eta} ( -\|w^{(t)} - w^* - \eta v_t\|^2 + \|w^{(t)} - w^*\|^2 + \eta^2 \|v_t\|^2 )
-\]
-\[
-= \frac{1}{2\eta} ( -\|w^{(t+1)} - w^*\|^2 + \|w^{(t)} - w^*\|^2 + \eta^2 \|v_t\|^2 ),
-\]
-对$t$求和得到
-\[
-\sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle = \frac{1}{2\eta} \sum_{t=1}^T (-\|w^{(t+1)} - w^*\|^2 + \|w^{(t)} - w^*\|^2) + \frac{\eta}{2} \sum_{t=1}^T \|v_t\|^2.
-\]
-右侧第一个求和项的和为
-\[
-\|w^{(1)} - w^*\|^2 - \|w^{(T+1)} - w^*\|^2.
-\]
-代入可得
-\[
-\sum_{t=1}^T \langle w^{(t)} - w^*, v_t \rangle = \frac{1}{2\eta} (\|w^{(1)} - w^*\|^2 - \|w^{(T+1)} - w^*\|^2) + \frac{\eta}{2} \sum_{t=1}^T \|v_t\|^2.
-\]
-
-
-梯度下降算法要求函数$f$是可微的，我们现在讨论将其推广应用到不可微函数，我们将展示梯度下降算法可以通过使用$f(w)$在$w^{(t)}$处的次梯度而不是梯度来应用于不可微函数。
-
-为了说明次梯度的定义，先回顾一下对于凸函数$f$，其在$w$处的梯度定义了位于$f$下方切线的斜率，即
-\[
-\forall u, \quad f(u) \ge f(w) + \langle u - w, 
-abla f(w) \rangle.
-\]
-\noindent\textbf{定理} 设$S$是一个开凸集，函数$f: S \to R$是凸函数当且仅当对于集合$S$中的每一个点$W$，存在一个向量$v$满足：
-\[
-\forall u \in S, \quad f(u) \ge f(w) + \langle u - w, v \rangle. \tag{2}
-\]
-
-前面的不等式引导我们定义次梯度。定义(次梯度)满足(2)式的向量$V$被称为函数$f$在点$w$处的次梯度。$f$在点$w$处的所有次梯度的集合称为微分集，记作$\partial f(w)$。
-
-对于标量函数而言，凸函数$f$在点$w$处的次梯度是一条切线的斜率，该切线在点$w$处与$f$相切，且在其他位置均不位于$f$上方。
-
-如何构造给定凸函数的次梯度？
-如果一个函数在点$w$处可微，则其微分集是平凡的。
-\noindent\textbf{定理} 如果函数$f$在点$w$处可微，则$\partial f(w)$仅包含$f$在$w$处的梯度$
-abla f(w)$一个元素。
-例 (绝对值函数的微分集) 考虑绝对值函数$f(x) = |x|$，由上述定理，可得$f$可微部分的微分集，而唯一需要特别注意的点是$x_0 = 0$。
-在$x_0 = 0$，容易验证其微分集即为介于-1和1之间的所有数构成的集合。因此：
-\[
-\partial f(x) = 
-\begin{cases} 
-\{1\} & \text{if } x > 0 \\
-\{-1\} & \text{if } x < 0 \\
-[-1, 1] & \text{if } x = 0 
-\end{cases}
-\]
-对于许多实际应用而言，我们无需计算给定点处整个微分集，计算其中的一个元素就已足够。
-
-以下定理展示了如何为极大值函数构建次梯度。
-\noindent\textbf{定理} 设$g(w) = \max_{i \in \{1, 2, \cdots, r\}} g_i(w)$，其中$g_1, g_2, \cdots, g_r$是凸可微函数，给定某个$w$，设$j \in \arg\max_{i} g_i(w)$，则$
-abla g_j(w) \in \partial g(w)$。
-证明：由于$g_j$是凸函数，对于所有$u$，有
-\[
-g_j(u) \ge g_j(w) + \langle u - w, 
-abla g_j(w) \rangle.
-\]
-由于$g(w) = g_j(w)$且$g(u) \ge g_j(u)$，故有
-\[
-g(u) \ge g(w) + \langle u - w, 
-abla g_j(w) \rangle
-\]
-例 (合页损失函数的次梯度) 合页损失函数$f(w) = \max\{0, 1 - y\langle w, x \rangle\}$，由上述定理可得：如下定义的向量$v$是合页损失函数在$w$处的次梯度
-\[
-v = 
-\begin{cases} 
-0 & \text{if } 1 - y\langle w, x \rangle \le 0 \\
--yx & \text{if } 1 - y\langle w, x \rangle > 0 
-\end{cases}
-\]
-如果对所有$u, v \in A$，函数$f: A \to R$满足
-\[
-|f(u) - f(v)| \le \rho \|u - v\|.
-\]
-则$f$是$\rho$-Lipschitz函数。
-以下定理给出了一个$\rho$-Lipschitz函数使用次梯度范数的等价定义。
-\noindent\textbf{定理} 设$A$是一个开集，$f: A \to R$，则$f$在$A$上是$\rho$-Lipschitz函数当且仅当对所有$w \in A$和$v \in \partial f(w)$，有$\|v\| \le \rho$。
-证明：设对于所有$v \in \partial f(w)$，有$\|v\| \le \rho$，由$v \in \partial f(w)$有
-\[
-f(w) - f(u) \le \langle v, w - u \rangle.
-\]
-对右端使用柯西-施瓦茨不等式可得
-\[
-f(w) - f(u) \le \langle v, w - u \rangle \le \|v\| \|w - u\| \le \rho \|w - u\|.
-\]
-同理可证
-\[
-f(u) - f(w) \le \rho \|w - u\|.
-\]
-故$f$是$\rho$-Lipschitz函数。
-设$f$是$\rho$-Lipschitz函数，$w \in A, v \in \partial f(w)$，由于$A$是开集，存在$\epsilon > 0$使得$u = w + \epsilon \frac{v}{\|v\|} \in A$。因此，$\langle u - w, v \rangle = \epsilon \|v\|$ 且 $\|u - w\| = \epsilon$。
-根据次梯度的定义：
-\[
-f(u) - f(w) \ge \langle v, u - w \rangle = \epsilon \|v\|.
-\]
-另一方面，由$f$的Lipschitz性有
-\[
-\rho \epsilon = \rho \|u - w\| \ge f(u) - f(w).
-\]
-结合这两个不等式可得：$\|v\| \le \rho$。
-
-在随机梯度下降算法中，我们并不要求更新方向必须严格基于梯度方向。
-
-我们允许该方向为任意随机向量，只需确保在每次迭代时其期望等于负梯度方向即可。
-
-或者，更一般地，我们要求该随机向量的期望应为当前向量处该函数的一个次梯度。
-
-\subsection*{随机梯度下降(SGD)}
-
-Stochastic Gradient Descent (SGD) for minimizing $f(w)$
-
-parameters: Scalar $\eta > 0$, integer $T > 0$
-
-initialize: $\mathbf{w}^{(1)} = \mathbf{0}$
-
-for $t = 1, 2, \ldots, T$
-
-\quad choose $\mathbf{v}_t$ at random from a distribution such that $\mathbb{E}_{\mathbf{v}_t | \mathbf{w}^{(t)}} [\mathbf{v}_t] \in \partial f(\mathbf{w}^{(t)})$
-
-\quad update $\mathbf{w}^{(t+1)} = \mathbf{w}^{(t)} - \eta \mathbf{v}_t$
-
-output $\bar{\mathbf{w}} = \frac{1}{T} \sum_{t=1}^T \mathbf{w}^{(t)}$
-
-
-凸Lipschitz有界函数的SGD分析
-
-对于随机梯度下降的情形，仅有 $\mathbf{v}_t$ 的期望在 $\partial f(\mathbf{w}^{(t)})$ 中，我们无法直接应用前述方法。
-
-然而，由于 $\mathbf{v}_t$ 的期望本身就是一个 $f$ 在 $\mathbf{w}^{(t)}$ 处的次梯度，我们仍然可以对随机梯度下降算法输出的期望推导出一个类似的上界。
-
-\noindent\textbf{定理 2} 设 $B, \rho > 0$， $f$ 为凸函数，$\mathbf{w}^* \in \arg\min_{\|\mathbf{w}\| \le B} f(\mathbf{w})$，随机梯度下降算法以 $\eta = \sqrt{\frac{B^2}{\rho^2 T}}$ 迭代 $T$ 次，对所有 $t$，以概率 $1$ 成立 $\|\mathbf{v}_t\| \le \rho$，则有：
-\[
-\mathbb{E} \left[ f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \right] \le \frac{B \rho}{\sqrt{T}}.
-\]
-
-证明： 引入记号 $\mathbf{v}_{1:t}$ 来表示序列 $\mathbf{v}_1, \ldots, \mathbf{v}_t$，对 $f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \le \frac{1}{T} \sum_{t=1}^T (f(\mathbf{w}^{(t)}) - f(\mathbf{w}^*))$ 求期望可得
-\[
-\mathbb{E}_{\mathbf{v}_{1:T}} \left[ f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \right] \le \mathbb{E}_{\mathbf{v}_{1:T}} \left[ \frac{1}{T} \sum_{t=1}^T (f(\mathbf{w}^{(t)}) - f(\mathbf{w}^*)) \right].
-\]
-对 $\frac{1}{T} \sum_{t=1}^T \langle \mathbf{w}^{(t)} - \mathbf{w}^*, \mathbf{v}_t \rangle$ 取期望可得
-\[
-\mathbb{E}_{\mathbf{v}_{1:T}} \left[ \frac{1}{T} \sum_{t=1}^T \langle \mathbf{w}^{(t)} - \mathbf{w}^*, \mathbf{v}_t \rangle \right] \le \frac{B \rho}{\sqrt{T}}.
-\]
-取平均值尤为有用，特别是将梯度下降法推广至非可微函数以及随机情况的时候。
-
-\noindent\textbf{定理 1} 设 $f$ 是一个凸、$\rho$-Lipschitz函数，且 $\mathbf{w}^* \in \arg\min\{\mathbf{w}: \|\mathbf{w}\| \le B\} f(\mathbf{w})$，如果对 $f$ 运行梯度下降算法 $T$ 步，其中 $\eta = \sqrt{\frac{B^2}{\rho^2 T}}$，则输出向量 $\bar{\mathbf{w}}$ 满足
-\[
-f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \le \frac{B \rho}{\sqrt{T}}.
-\]
-此外，对于任意 $\varepsilon > 0$，要实现 $f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \le \varepsilon$，只需运行梯度下降算法迭代 $T$ 次，使得 $T$ 满足
-\[
-T \ge \frac{B^2 \rho^2}{\varepsilon^2}.
-\]
-
-
-\noindent\textbf{定理 2} 设 $B, \rho > 0$， $f$ 为凸函数，$\mathbf{w}^* \in \arg\min_{\|\mathbf{w}\| \le B} f(\mathbf{w})$，随机梯度下降算法以 $\eta = \sqrt{\frac{B^2}{\rho^2 T}}$ 迭代 $T$ 次，对所有 $t$，以概率 $1$ 成立 $\|\mathbf{v}_t\| \le \rho$，则有：
-\[
-\mathbb{E} \left[ f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \right] \le \frac{B \rho}{\sqrt{T}}.
-\]
-
-\noindent\textit{证明：} 引入记号 $\mathbf{v}_{1:t}$ 来表示序列 $\mathbf{v}_1, \ldots, \mathbf{v}_t$，对 $f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \le \frac{1}{T} \sum_{t=1}^T (f(\mathbf{w}^{(t)}) - f(\mathbf{w}^*))$ 求期望可得
-\[
-\mathbb{E}_{\mathbf{v}_{1:T}} \left[ f(\bar{\mathbf{w}}) - f(\mathbf{w}^*) \right] \le \mathbb{E}_{\mathbf{v}_{1:T}} \left[ \frac{1}{T} \sum_{t=1}^T (f(\mathbf{w}^{(t)}) - f(\mathbf{w}^*)) \right].
-\]
-对 $\frac{1}{T} \sum_{t=1}^T \langle \mathbf{w}^{(t)} - \mathbf{w}^*, \mathbf{v}_t \rangle$ 取期望可得
-\[
-\mathbb{E}_{\mathbf{v}_{1:T}} \left[ \frac{1}{T} \sum_{t=1}^T \langle \mathbf{w}^{(t)} - \mathbf{w}^*, \mathbf{v}_t \rangle \right] \le \frac{B \rho}{\sqrt{T}}.
-\]
-取平均值尤为有用，特别是将梯度下降法推广至非可微函数以及随机情况的时候。
-
-
-随机梯度下降方法的另一种变体是随着$t$的变化而减小步长。
-也就是说，不再使用固定值进行更新，而是采用$\eta_t$进行更新。
-例如，可以采用$\eta_t = \frac{B}{p\sqrt{t}}$，获得与之前定理中类似的上界。
-其理念在于，当更接近函数的最小值时，我们会更加谨慎地调整步长，以避免“错过”最小值。
-
-\section{其他平均技术}
-
-我们将输出向量设定为$\bar{w} = \frac{1}{T} \sum_{t=1}^T w^{(t)}$的形式。
-此外还存在一些其他替代方法，例如对于集合$\{1,2,\cdots,t\}$中某个随机的$t$输出$w^{(t)}$，或者对于某个$\alpha \in (0,1)$，输出$w^{(t)}$在$\alpha T$个迭代周期内的平均值。
-此外，还可以对最近几个迭代结果进行加权平均。
-在某些特定情况下，这些更为复杂的平均化策略能够提升收敛速度。
-
-\section{强凸函数}
-
-我们将展示一种随机梯度下降方法的变体，其在目标函数为强凸函数的情况下具有更快的收敛速度。
-引理 如果$f$是$\lambda$-强凸函数，则对于任意$w,u$以及$v \in \partial f(w)$，有
-\[
-\langle w - u, v \rangle \geq f(w) - f(u) + \frac{\lambda}{2} \|w - u\|^2.
-\]
-
-\begin{algorithm}[H]
-\caption{SGD for minimizing a $\lambda$-strongly convex function}
 \begin{algorithmic}
-\STATE Goal: Solve $\min_{w \in \mathcal{H}} f(w)$
-\STATE parameter: $T$
-\STATE initialize: $w^{(1)} = 0$
+\STATE 参数：步长$\eta > 0$，迭代次数$T > 0$
+\STATE 初始化：$w^{(1)} = 0$
 \FOR{$t = 1, \ldots, T$}
-    \STATE Choose a random vector $v_t$ s.t.\ $\mathbb{E}[v_t | w^{(t)}] \in \partial f(w^{(t)})$
-    \STATE Set $\eta_t = 1/(\lambda t)$
+    \STATE 随机选取向量$v_t$，满足$\mathbb{E}[v_t | w^{(t)}] = \nabla L_{\mathcal{D}}(w^{(t)})$
+    \STATE 设置$\eta_t = 1/(\lambda t)$
     \STATE $w^{(t+\frac{1}{2})} = w^{(t)} - \eta_t v_t$
-    \STATE $w^{(t+1)} = \arg\min_{w \in \mathcal{H}} \|w - w^{(t+\frac{1}{2})}\|^2$
-    \STATE Set $\bar{w} = \frac{1}{T} \sum_{t=1}^T w^{(t)}$
+    \STATE $w^{(t+1)} = \argmin_{w \in \mathcal{H}} \|w - w^{(t+\frac{1}{2})}\|$
 \ENDFOR
-\STATE output: $\bar{w}$
+\STATE 输出：$\bar{w} = \frac{1}{T} \sum_{t=1}^T w^{(t)}$
 \end{algorithmic}
-\end{algorithm}
-
-定理 设$f$是$\lambda$-强凸函数，$\mathbb{E}\|v_t\|^2 \leq \rho^2$，$w^* \in \arg\min_{w \in \mathcal{H}} f(w)$是一个最优解，则有
-\[
-\mathbb{E}[f(w^{(t)})] - f(w^*) \leq \frac{\rho^2}{2\lambda T}(1 + \log(T)).
-\]
-证明：设$\nabla^{(t)} = \mathbb{E}[v_t | w^{(t)}]$，由于$f$是强凸函数，且$\nabla^{(t)}$在$f$位于$w^{(t)}$处的次梯度集合中，因此有
-\[
-\langle w^{(t)} - w^*, \nabla^{(t)} \rangle \geq f(w^{(t)}) - f(w^*) + \frac{\lambda}{2} \|w^{(t)} - w^*\|^2.
-\]
-下面我们证明
-\[
-\langle w^{(t)} - w^*, \nabla^{(t)} \rangle \leq \frac{\mathbb{E}[\|w^{(t)} - w^*\|^2] - \mathbb{E}[\|w^{(t+1)} - w^*\|^2]}{2\eta_t} + \frac{\eta_t}{2} \rho^2.
-\]
-由于$w^{(t+1)}$是$w^{(t+\frac{1}{2})}$在$\mathcal{H}$上的投影，且$w^* \in \mathcal{H}$，故有
-\[
-\|w^{(t+\frac{1}{2})} - w^*\|^2 \geq \|w^{(t+1)} - w^*\|^2.
-\]
-从而
-\begin{align*}
-\|w^{(t)} - w^*\|^2 - \|w^{(t+1)} - w^*\|^2 &\geq \|w^{(t)} - w^*\|^2 - \|w^{(t+\frac{1}{2})} - w^*\|^2 \\
-&= 2\eta_t \langle w^{(t)} - w^*, v_t \rangle - \eta_t^2 \|v_t\|^2.
-\end{align*}
-对两边取期望，重新排列，并利用$\mathbb{E}[\|v_t\|^2] \leq \rho^2$可得
-\[
-\langle w^{(t)} - w^*, \nabla^{(t)} \rangle \leq \frac{\mathbb{E}[\|w^{(t)} - w^*\|^2] - \mathbb{E}[\|w^{(t+1)} - w^*\|^2]}{2\eta_t} + \frac{\eta_t}{2} \rho^2.
-\]
-比较这两个不等式，并对$t$求和可得
-\[
-\sum_{t=1}^T (\mathbb{E}[f(w^{(t)})] - f(w^*)) \leq \mathbb{E}\left[\sum_{t=1}^T \left( \frac{\|w^{(t)} - w^*\|^2 - \|w^{(t+1)} - w^*\|^2}{2\eta_t} - \frac{\lambda}{2} \|w^{(t)} - w^*\|^2 \right)\right] + \frac{\rho^2}{2} \sum_{t=1}^T \eta_t.
-\]
-使用定义$\eta_t = \frac{1}{\lambda t}$，并注意到不等式右侧的第一个求和项简化为：$-\lambda T \|w^{(T+1)} - w^*\|^2 \leq 0$。
-因此
-\[
-\sum_{t=1}^T (\mathbb{E}[f(w^{(t)})] - f(w^*)) \leq \frac{\rho^2}{2\lambda} \sum_{t=1}^T \frac{1}{t} \leq \frac{\rho^2}{2\lambda} (1 + \log(T)).
-\]
-除以$T$并使用Jensen不等式便可得证。
-
-\section{使用随机梯度下降方法学习}
-
-\subsection{用于风险最小化的随机梯度下降方法}
-
-在学习过程中我们面临的是最小化风险函数 $L_D(w) = \mathbb{E}_{z \sim D}[\ell(w,z)]$ 的问题。
-我们已见识过基于经验风险最小化的方法，即通过最小化经验风险$L_S(w)$作为对$L_D(w)$最小化的近似。
-随机梯度下降方法使我们能够采取一种不同的途径，直接最小化$L_D(w)$。
-由于我们没有关于分布D的信息，因此无法通过计算$\nabla L_D(w^{(t)})$并采用梯度下降方法对其进行最小化。
-
-然而，借助随机梯度下降方法，我们只需找到$L_D(w)$梯度的无偏估计，即一个条件数学期望为$\nabla L_D(w^{(t)})$的随机向量即可。
-现在将展现如何构造这样的估计。
-为方便起见，我们先考虑可微损失函数的情况。
-由此可知，风险函数$L_D$也是可微的。
-随机向量$v_t$的构造过程如下：
-首先抽取样本$z \sim D$，然后将$v_t$定义为函数$\ell(w,z)$关于$w$在点$w^{(t)}$处的梯度。
-
-根据梯度的线性性质有：
-\[
-\mathbb{E}_{z \sim D}[v_t | w^{(t)}] = \mathbb{E}_{z \sim D}[\nabla \ell(w^{(t)}, z)] = \nabla \mathbb{E}_{z \sim D}[\ell(w^{(t)}, z)] = \nabla L_D(w^{(t)}).
-\]
-损失函数$\ell(w,z)$在$w^{(t)}$处的梯度由此便成为风险函数$L_D(w)$在$w^{(t)}$处梯度的一个无偏估计，且可通过在每个迭代抽样一个新样本$z \sim D$来构建。
-同样的论证也适用于不可微损失函数。我们只需将$v_t$取为$\ell(w,z)$在$w^{(t)}$处的次梯度。那么，对于每一个$u$，有
-
-\[
-\ell(u,z) - \ell(w^{(t)},z) \geq \langle u - w^{(t)}, v_t \rangle.
-\]
-对两边取条件数学期望可得
-\begin{align*}
-L_D(u) - L_D(w^{(t)}) &= \mathbb{E}[\ell(u,z) - \ell(w^{(t)},z) | w^{(t)}] \\
-&\geq \mathbb{E}[\langle u - w^{(t)}, v_t \rangle | w^{(t)}] \\
-&= \langle u - w^{(t)}, \mathbb{E}[v_t | w^{(t)}] \rangle.
-\end{align*}
-故$\mathbb{E}[v_t | w^{(t)}]$是$L_D(w)$在$w^{(t)}$处的次梯度。
-用于最小化真实风险的随机梯度下降框架如下
-
-\begin{algorithm}
-\caption*{Stochastic Gradient Descent (SGD) for minimizing $L_D(w)$}
-\begin{algorithmic}
-\STATE parameters: Scalar $\eta > 0$, integer $T > 0$
-\STATE initialize: $w^{(1)} = 0$
-\FOR{$t=1,2,\ldots,T$}
-    \STATE sample $z \sim D$
-    \STATE pick $v_t \in \partial \ell(w^{(t)}, z)$
-    \STATE update $w^{(t+1)} = w^{(t)} - \eta v_t$
-\ENDFOR
-\STATE output $\bar{w} = \frac{1}{T} \sum_{t=1}^T w^{(t)}$
-\end{algorithmic}
-\end{algorithm}
-
-利用前面对随机梯度下降方法的分析，我们可以得到学习凸Lipschitz有界问题的样本复杂度分析。由前面的定理可以得到以下结果：
-定理 考虑一个具有参数$\rho, B$的凸Lipschitz有界学习问题，则对于每一个$\epsilon > 0$，如果运行随机梯度下降方法来最小化$L_D(w)$的迭代次数
-\[
-T \geq \frac{B^2 \rho^2}{\epsilon^2}
-\]
-并且$\eta = \sqrt{\frac{B^2}{\rho^2 T}}$，那么随机梯度下降方法的输出满足
-\[
-\mathbb{E}[L_D(\bar{w})] \leq \min_{w \in \mathcal{H}} L_D(w) + \epsilon.
-\]
