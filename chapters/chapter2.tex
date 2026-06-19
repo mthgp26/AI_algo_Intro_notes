@@ -1,90 +1,110 @@
-% chapter2.tex
 \chapter{一般学习模型}
 
 \section{PAC学习}
 
-对于有限假设类，若ERM规则应用于足够大的训练样本上，输出的假设是概率近似正确的。下面正式定义PAC学习的概念。
+对于有限假设类而言，如果针对该假设类所采用的基于经验风险最小化（ERM）规则被应用于一个足够大的训练样本（其规模与分布和标注函数无关）上，那么输出的假设是概率近似正确的。更一般地，我们现在定义概率近似正确（Probably Approximately Correct, PAC）学习的概念。
 
 \begin{definition}[PAC可学习性]
-假设类$\mathcal{H}$具备PAC可学习性，当且仅当存在一个函数$m_{\mathcal{H}}:(0,1)^2 \rightarrow \mathbb{N}$以及一个满足以下性质的学习算法：对于任意$\varepsilon \in (0,1)$和$\delta \in (0,1)$，对于$X$上的任意分布$\mathcal{D}$以及对于任意标注函数$f: X \rightarrow \{0,1\}$，如果关于$\mathcal{H}$、$\mathcal{D}$、$f$的可实现性假设成立，那么在运行该学习算法处理由$\mathcal{D}$生成的$m \geq m_{\mathcal{H}}(\varepsilon,\delta)$个独立同分布样本并对其进行标注得到的训练样本集$S$后，学习算法会返回一个假设$h$，至少以$1-\delta$的概率使得$L_{\mathcal{D},f}(h) \leq \varepsilon$成立。
+假设类$\mathcal{H}$具备PAC可学习性，当且仅当存在一个函数$m_{\mathcal{H}}: (0,1)^2 \to \mathbb{N}$以及一个满足以下性质的学习算法：对于任意$\varepsilon \in (0,1)$和$\delta \in (0,1)$，对于$X$上的任意分布$\mathcal{D}$以及对于任意标注函数$f: X \to \{0,1\}$，如果关于$\mathcal{H}$、$\mathcal{D}$、$f$的可实现性假设成立，那么在运行该学习算法处理由$\mathcal{D}$生成的$m \geq m_{\mathcal{H}}(\varepsilon,\delta)$个独立同分布样本并对其进行标注得到的训练样本集$S$后，学习算法会返回一个假设$h$，至少以$1-\delta$的概率使得$L_{\mathcal{D},f}(h) \leq \varepsilon$成立。
 \end{definition}
 
-\noindent PAC可学习性包含两个近似参数：准确性参数$\varepsilon$决定输出分类器与最优分类器之间的差距（"近似正确"）；置信度参数$\delta$表明分类器达到这一准确性要求的概率（"概率"部分）。由于训练集是随机生成的，总有可能训练集碰巧不具有信息性，而且有限样本集无法覆盖$\mathcal{D}$中所有细节——这些近似性不可避免。函数$m_{\mathcal{H}}: (0,1)^{2} \rightarrow \mathbb{N}$决定了学习假设类$\mathcal{H}$的\textbf{样本复杂度}，即确保大概率近似正确所需样本的数量。
+概率近似正确可学习性的定义包含两个近似参数。准确性参数$\varepsilon$决定了输出分类器与最优分类器之间的差距程度（这对应于"近似正确"）；置信度参数$\delta$则表明分类器达到这一准确性要求的概率（对应于"PAC"中的"概率"部分）。在当前所研究的数据获取模型下，这些近似性是不可避免的。由于训练集是随机生成的，总有可能存在一小部分情况，即训练集碰巧不具有信息性（例如，总有可能训练集仅包含一个领域点，且该点被反复采样）。此外，即便我们幸运地获得了能够真实反映$\mathcal{D}$的训练样本，但由于这仅仅是一个有限的样本集，$\mathcal{D}$中可能始终存在某些小细节是该样本集所未能涵盖的。准确度参数允许"宽容"地对待学习算法找到的分类器，容忍其犯下的轻微错误。
 
-对有限假设类分析的结论可重新表述为：
+函数$m_{\mathcal{H}}: (0,1)^2 \to \mathbb{N}$决定了学习假设类$\mathcal{H}$的样本复杂度，即为确保大概率近似正确所需样本的数量。样本复杂度是准确性参数$\varepsilon$和置信度参数$\delta$的一个函数。其还取决于假设类$\mathcal{H}$的特性（例如，对于有限假设类，我们已证明样本复杂度与$\mathcal{H}$的规模的对数有关）。需要注意的是，如果假设类$\mathcal{H}$是PAC可学习的，那么存在许多函数$m_{\mathcal{H}}$满足PAC可学习性定义中给出的要求。因此，为了精确起见，我们将学习假设类$\mathcal{H}$的样本复杂度定义为"最小函数"，其含义是对于任何$\varepsilon$、$\delta$，$m_{\mathcal{H}}(\varepsilon,\delta)$是满足PAC学习在准确度为$\varepsilon$、置信度为$\delta$时要求的最小整数。
 
-\begin{theorem}[有限假设类的PAC可学习性]
-每个有限假设类都是PAC可学习的，其样本复杂度满足$m_{\mathcal{H}}(\epsilon,\delta) \leq \lceil \frac{\log(|\mathcal{H}|/\delta)}{\epsilon} \rceil$。
-\end{theorem}
+对有限假设类分析的结论可以重新表述为：每个有限假设类都是PAC可学习的，其样本复杂度满足$m_{\mathcal{H}}(\epsilon,\delta) \leq \lceil \frac{\log(|\mathcal{H}|/\delta)}{\epsilon} \rceil$。
 
 \section{一个更一般的学习模型}
 
-前述模型可从两个方面泛化：移除可实现性假设，以及考虑二元分类外的其他学习问题。
+刚刚描述的模型可以进行泛化，从而使其能够适用于更广泛的训练任务。我们在两个方面考虑其泛化问题：移除可实现性假设，以及考虑二元分类外的其他学习问题。对于实际的学习任务而言，可实现性假设可能过于严格。许多学习任务的形式有所不同（例如，可能希望预测一个实数值或从有限标签集合中选取的标签）。通过引入多种损失函数，对学习的分析可以扩展至其他多种情形。
 
 \subsection{移除可实现性假设（不可知PAC学习）}
 
-一种更现实的数据生成模型：令$\mathcal{D}$为关于$X\times Y$的概率分布（联合分布），由未标记域点的边际分布$\mathcal{D}_x$以及标签的条件概率$\mathcal{D}((x,y)|x)$组成。重新定义预测规则$h$的真实误差（风险）为：
+一种更为现实的数据生成分布模型。在许多实际问题中，可实现性假设可能不成立。此外，或许更为现实的做法是不假定标签完全由我们在输入元素上所测量的特征决定（就预测木瓜是否好吃问题而言，相同颜色和软度的两个木瓜可能具有不同的口感）。我们通过将标注函数替换为更具灵活性的数据-标注生成分布来放松可实现性假设。
+
+令$\mathcal{D}$为关于$X \times Y$的概率分布，其中$X$为域集，$Y$为标签集，即$\mathcal{D}$是关于域点与标签的联合分布。可以将这种分布视为由两部分组成：关于未标记域点的分布$\mathcal{D}_x$（有时也称为边际分布）以及关于标签的各域点条件概率$\mathcal{D}((x,y) \mid x)$。在预测木瓜是否好吃的示例中，$\mathcal{D}_x$决定了遇到颜色和软度落入某些颜色-软度值域内的木瓜的概率，而条件概率则是木瓜具有$x$表示的颜色和软度时其是否好吃的概率。这种建模方法使得颜色和软度相同但风味各异的木瓜得以被划分到不同的类别中。
+
+经验误差与真实误差（修订版）。对于$X \times Y$上的概率分布$\mathcal{D}$，可以衡量当根据$\mathcal{D}$随机抽取标注点时，预测规则$h$出现错误的可能性有多大。重新定义预测规则$h$的真实误差（或风险）为：
 \[
-L_{\mathcal{D}}(h)\stackrel{\text{def}}{=}\underset{(x,y)\sim\mathcal{D}}{\mathbb{P}}[h(x)\neq y]\stackrel{\text{def}}{=}\mathcal{D}(\{(x,y):h(x)\neq y\}).
+L_{\mathcal{D}}(h) \stackrel{\text{def}}{=} \mathop{\mathbb{P}}_{(x,y) \sim \mathcal{D}}[h(x) \neq y] \stackrel{\text{def}}{=} \mathcal{D}(\{(x,y) : h(x) \neq y\}).
 \]
-
-经验风险定义不变：$L_{S}(h)\overset{\text{def}}{=}\frac{\left|\{i\in[m]:h(x_{i})\neq y_{i}\}\right|}{m}$。
-
-\begin{definition}[贝叶斯最优预测器]
-给定$X\times\{0,1\}$上的任意分布$\mathcal{D}$，从$X$到$\{0,1\}$的最佳标签预测函数是
+我们希望找到一个预测器$h$，使误差最小化。然而，学习器并不知道产生这些数据所用的概率分布$\mathcal{D}$。学习器能够获取的只是训练数据$S$。经验风险的定义与之前相同，即
 \[
-f_{\mathcal{D}}(x)=\begin{cases}
-1 & \text{if }P[y=1\mid x]\geq 1/2 \\
+L_S(h) \stackrel{\text{def}}{=} \frac{\left|\{i \in [m] : h(x_i) \neq y_i\}\right|}{m}.
+\]
+给定$S$，学习器可以计算任意函数$h: X \to \{0,1\}$的$L_S(h)$。目标是我们希望找到一个假设$h: X \to Y$，最小化真实风险$L_{\mathcal{D}}(h)$。
+
+贝叶斯最优预测器。给定$X \times \{0,1\}$上的任意概率分布$\mathcal{D}$，从$X$到$\{0,1\}$的最佳标签预测函数是
+\[
+f_{\mathcal{D}}(x) = \begin{cases}
+1 & \text{if } P[y=1 \mid x] \geq 1/2 \\
 0 & \text{otherwise}.
 \end{cases}
 \]
-对于每一个分布$\mathcal{D}$，贝叶斯最优预测器$f_{\mathcal{D}}$都是最优的，即任何其他分类器$g$都有$L_{\mathcal{D}}(f_{\mathcal{D}})\le L_{\mathcal{D}}(g)$。
-\end{definition}
+可以验证对于每一个概率分布$\mathcal{D}$，贝叶斯最优预测器$f_{\mathcal{D}}$都是最优的，即任何其他分类器$g: X \to \{0,1\}$都有$L_{\mathcal{D}}(f_{\mathcal{D}}) \leq L_{\mathcal{D}}(g)$。遗憾的是，由于我们并不知道$\mathcal{D}$的具体信息，因此无法利用这种最优预测器$f_{\mathcal{D}}$，学习器所能利用的仅是训练样本集。下面可以给出不可知PAC可学习性的正式定义，这是PAC可学习性的自然延伸，适用于我们刚刚讨论的更为现实且没有可实现性假设的学习场景。
+
+\begin{remark}
+显然，我们不能期望学习算法能找到一个误差小于最小可能误差（贝叶斯最优预测器的误差）的假设。此外，一旦我们不对生成数据的分布做出任何预先假设，便无法保证任何算法都能找到与贝叶斯最优预测器同等优秀的预测器。相反，我们要求学习算法能够找到一个预测器，其误差不会显著高于在选定假设类中预测器可能达到的最佳误差水平。
+\end{remark}
 
 \begin{definition}[不可知PAC可学习性]
-假设类$\mathcal{H}$具备不可知PAC可学习性，当且仅当存在一个函数$m_{\mathcal{H}}:(0,1)^{2}\to\mathbb{N}$以及一个满足以下特性的学习算法：对于任意$\varepsilon\in(0,1)$和$\delta\in(0,1)$以及对于$X\times Y$上的任意分布$\mathcal{D}$，当将该学习算法应用于由$\mathcal{D}$生成的$m>m_{\mathcal{H}}(\varepsilon,\delta)$个独立同分布样本组成的训练集$S$时，学习算法返回一个假设$h$，且该假设在至少$1-\delta$的概率下满足
+假设类$\mathcal{H}$具备不可知PAC可学习性，当且仅当存在一个函数$m_{\mathcal{H}}: (0,1)^2 \to \mathbb{N}$以及一个满足以下特性的学习算法：对于任意$\varepsilon \in (0,1)$和$\delta \in (0,1)$以及对于$X \times Y$上的任意分布$\mathcal{D}$，当将该学习算法应用于由$\mathcal{D}$生成的$m > m_{\mathcal{H}}(\varepsilon,\delta)$独立同分布样本组成的训练样本集$S$时，学习算法会返回一个假设$h$，且该假设在至少$1-\delta$的概率下满足
 \[
-L_{\mathcal{D}}(h)\leq\min_{h^{\prime}\in\mathcal{H}}L_{\mathcal{D}}(h^{\prime})+\epsilon.
+L_{\mathcal{D}}(h) \leq \min_{h' \in \mathcal{H}} L_{\mathcal{D}}(h') + \epsilon.
 \]
 \end{definition}
 
-\noindent 如果可实现性假设成立，不可知PAC可学习性提供的保证与PAC可学习性一致。当可实现性假设不成立时，任何算法都无法保证找到任意小泛化误差的预测器，但要求误差不显著超出假设类$\mathcal{H}$的最佳水平。
+显然，如果可实现性假设成立，不可知PAC可学习性所提供的保证与PAC可学习性并无二致。从这个意义上讲，不可知PAC可学习性扩展了PAC可学习性的定义。当可实现性假设不成立时，任何学习算法都无法保证其找到的预测器具有任意小的泛化误差。然而，根据不可知PAC可学习性的定义，如果学习算法找到的预测器的泛化误差并未显著超出假设类$\mathcal{H}$中预测器所能达到的最佳泛化误差水平，仍可宣告成功。这与PAC可学习性形成对比，在PAC可学习性中，学习器被要求以其找到的预测器的泛化误差绝对值来衡量并达到较小的误差，而非相对于假设类所能达到的最佳泛化误差。
 
 \subsection{学习问题模型的使用范围}
 
-\textbf{多分类任务}：分类方式不必是二元的。例如文档分类任务中，域集是所有潜在文档的集合（通过关键词计数等特征表征），标签集是可能的文档主题集（较大的有限集）。学习器的输出是从域集映射到标签集的函数。
+接下来，我们将扩展我们的模型，使其能够应用于各种不同的学习任务。让我们来看一些不同学习任务的例子。
 
-\textbf{回归任务}：希望找到数据中$x$和$y$之间的函数关系。例如根据超声波测量值预测婴儿出生体重。域集$X$是$\mathbb{R}^{3}$的子集，标签集$Y$是实数集。评估预测函数$h$的质量可使用平方损失的期望：
+\textbf{多分类任务：}我们的分类方式并不一定必须是二元的。以文档分类任务为例：我们希望设计一个程序，能够根据主题（如新闻、体育、生物学、医学）对给定的文档进行分类。针对此类任务的学习算法能够获取已正确分类的文档示例，并在此基础上生成一个程序。该程序能以新文档作为输入，并输出该文档的主题分类结果。在此处，域集是所有潜在文档的集合。同样，我们通常通过一组特征来表征文档，这些特征可能包括文档中不同关键词的计数，以及其他可能相关的特征，如文档的大小或来源。任务中的标签集是可能的文档主题集（因此$Y$将会是一个较大的有限集）。确定了域集和标签集，框架中的其他组成部分与预测木瓜是否好吃示例中完全相同：训练样本集将是一组有限序列的（特征向量，标签）对集合，学习器的输出将是一个从域集映射到标签集的函数。作为衡量成功与否的标准，可利用预测器对（文档，主题）对集合中给出错误的标签的概率来评估。
+
+\textbf{回归任务：}在这项任务中，人们希望能在数据中找到某种简单的模式，即数据中的$x$和$y$分量之间的函数关系。例如，人们希望找到一种线性函数，该函数能够根据超声波测量的婴儿头周长、腹围和股骨长等信息，最准确地预测婴儿的出生体重。在此情境下，域集$X$是一些$\mathbb{R}^{3}$（即三项超声波测量值）的子集，"标签"集$Y$则是实数集（即出生体重，以克为单位），此时称$Y$为目标集可能更恰当。训练数据以及学习器的输出均与以往相同（为一组有限的$(x,y)$对序列，以及由$X$到$Y$的函数）。然而，我们衡量成功与否的标准已有所改变。我们可以通过真实标签与其预测值之间的平方差的数学期望来评估预测函数$h: X \to Y$的质量，即：
 \[
-L_{\mathcal{D}}(h)\stackrel{\text{def}}{=}\underset{(x,y)\sim\mathcal{D}}{\mathbb{E}}(h(x)-y)^{2}.
+L_{\mathcal{D}}(h) \stackrel{\text{def}}{=} \mathop{\mathbb{E}}_{(x,y) \sim \mathcal{D}}(h(x)-y)^2.
 \]
 
-\begin{definition}[广义损失函数]
-给定任意集合$\mathcal{H}$以及某个域集$Z$，令$\ell:\mathcal{H}\times Z\rightarrow \mathbb{R}_{+}$为广义损失函数。定义风险函数为分类器$h\in\mathcal{H}$相对于$Z$上概率分布$\mathcal{D}$的期望损失：
-\[
-L_{\mathcal{D}}(h)\overset{\text{def}}{=}\underset{z\sim\mathcal{D}}{\mathbb{E}}\left[\ell(h,z)\right].
-\]
-定义经验风险为$h$在给定样本集$S = (z_1, z_2, \ldots, z_m)$上的平均损失：
-\[
-L_{S}(h)\overset{\text{def}}{=}\frac{1}{m}\sum_{i=1}^{m}\ell(h,z_{i}).
-\]
-\end{definition}
+为了适应多种学习任务，我们对度量成功的公式进行了如下推广：广义损失函数。给定任意集合$\mathcal{H}$，以及某个域集$Z$，令$\ell$是从$\mathcal{H} \times Z$到非负实数集的任意函数，即$\ell: \mathcal{H} \times Z \to \mathbb{R}_{+}$，将此类函数称为广义损失函数。
 
-\noindent 分类和回归中使用的损失函数：
+\begin{remark}
+对于预测问题，有$Z = X \times Y$。然而，定义的广义损失函数已拓展至超越预测任务的范围，因此允许$Z$可以是任何形式的定义域（例如，在无监督学习任务中，$Z$不再是实例域与标签域的直积）。定义风险函数为分类器$h \in \mathcal{H}$相对于$Z$上的概率分布$\mathcal{D}$的期望损失，即：
+\[
+L_{\mathcal{D}}(h) \stackrel{\text{def}}{=} \mathop{\mathbb{E}}_{z \sim \mathcal{D}}\left[\ell(h,z)\right].
+\]
+也即：根据$\mathcal{D}$随机选取对象$z$时$h$的期望损失。与此类似，定义经验风险为$h$在给定样本集$S = (z_1, z_2, \ldots, z_m)$上$Z^m$的期望损失，即：
+\[
+L_S(h) \stackrel{\text{def}}{=} \frac{1}{m} \sum_{i=1}^{m} \ell(h,z_i).
+\]
+\end{remark}
 
-\begin{itemize}
-    \item \textbf{0-1损失函数}：$\ell_{0-1}(h,(x,y))\overset{\text{def}}{=}\begin{cases}0&\text{if }h(x)=y\\1&\text{if }h(x)\neq y\end{cases}$，适用于二分类或多分类问题。
-    \item \textbf{平方损失函数}：$\ell_{sq}(h,(x,y))\overset{\text{def}}{=}(h(x)-y)^{2}$。
-\end{itemize}
+在分类和回归任务中使用的损失函数如下：
+
+\textbf{0-1损失函数：}随机变量$z \in X \times Y$，损失函数为
+\[
+\ell_{0-1}(h,(x,y)) \stackrel{\text{def}}{=} \begin{cases} 0 & \text{if } h(x) = y \\ 1 & \text{if } h(x) \neq y \end{cases}
+\]
+此损失函数适用于二分类或多分类分类问题。注意：对于随机变量$\alpha$，其取值为$\{0,1\}$时，$\mathbb{E}_{\alpha \sim D}[\alpha] = \mathbb{P}_{\alpha \sim D}[\alpha = 1]$。因此，就这一损失函数而言，这里给出的与前面给出的$L_{\mathcal{D}}(h)$的定义是一致的。
+
+\textbf{平方损失函数：}随机变量$z \in X \times Y$，损失函数为
+\[
+\ell_{sq}(h,(x,y)) \stackrel{\text{def}}{=} (h(x)-y)^2.
+\]
 
 \begin{definition}[广义损失函数下的不可知PAC可学习性]
-假设类$\mathcal{H}$相对于集合$Z$和损失函数$\ell:\mathcal{H}\times Z\longrightarrow \mathbb{R}^{+}$具备不可知PAC可学习性，当且仅当存在一个函数$m_{\mathcal{H}}:(0,1)^{2} \rightarrow \mathbb{N}$以及一个满足以下性质的学习算法：对于任意$\varepsilon\in(0,1)$和$\delta\in(0,1)$以及$Z$上的任意分布$\mathcal{D}$，当使用学习算法对由$\mathcal{D}$生成的$m>m_{\mathcal{H}}(\varepsilon,\delta)$个独立同分布样本进行训练时，学习算法返回$\mathcal{H}$中的某个$h$使得以至少$1-\delta$的概率成立
+假设类$\mathcal{H}$相对于集合$Z$和损失函数$\ell: \mathcal{H} \times Z \to \mathbb{R}^{+}$具备不可知PAC可学习性，当且仅当存在一个函数$m_{\mathcal{H}}: (0,1)^2 \to \mathbb{N}$以及一个满足以下性质的学习算法：对于任意$\varepsilon \in (0,1)$和$\delta \in (0,1)$以及$Z$上的任意分布$\mathcal{D}$，当使用学习算法对由$\mathcal{D}$生成的$m > m_{\mathcal{H}}(\varepsilon,\delta)$独立同分布样本进行训练时，学习算法会返回$\mathcal{H}$中的某个$h$使得以至少$1-\delta$的概率成立
 \[
-L_{\mathcal{D}}(h)\leq\min_{h^{\prime}\in\mathcal{H}}L_{\mathcal{D}}(h^{\prime})+\varepsilon,
+L_{\mathcal{D}}(h) \leq \min_{h' \in \mathcal{H}} L_{\mathcal{D}}(h') + \varepsilon,
 \]
-其中$L_{\mathcal{D}}(h)=E_{z\sim\mathcal{D}}[\ell(h,z)]$。
+其中$L_{\mathcal{D}}(h) = \mathbb{E}_{z \sim \mathcal{D}}[\ell(h,z)]$。
 \end{definition}
 
+\begin{remark}[关于可测性的说明]
+在上述定义中，对于每个$h \in \mathcal{H}$，将函数$\ell(h,\cdot): Z \to \mathbb{R}_{+}$视为一个随机变量，并定义$L_{\mathcal{D}}(h)$为此随机变量的期望值。为此，需要要求函数$\ell(h,\cdot)$是可测的。假设存在一个$Z$子集的$\sigma$-代数，以及其上的概率分布$\mathcal{D}$，且$\mathbb{R}_{+}$的每个分割段的原象都位于此$\sigma$-代数内。在二元分类且使用0-1损失函数的特定情况下，$\sigma$-代数存在于$X \times \{0,1\}$中，而对于$\ell$的假设等价于如下假设：对于每个$h$，集合$\{(x,h(x)): x \in X\}$均位于此$\sigma$-代数内。
+\end{remark}
+
 \begin{remark}[恰当与自主表示学习]
-在前述定义中，要求学习算法从$\mathcal{H}$中返回假设。若$\mathcal{H}$是$\mathcal{H}^{\prime}$的子集，允许算法返回$\mathcal{H}^{\prime}$中的假设$h'$（自主表示学习），只要满足误差要求。恰当学习则要求从$\mathcal{H}$中返回假设。
+在前述定义中，要求学习算法能够从$\mathcal{H}$中返回一个假设。在某些情况下，$\mathcal{H}$是集合$\mathcal{H}'$的一个子集，而损失函数可以自然地扩展为从$\mathcal{H}' \times \mathcal{Z}$映射到实数集上的函数。在这种情况下，或许可以允许学习算法返回一个属于$\mathcal{H}'$的假设$h'$，只要它满足$L_{\mathcal{D}}(h') \leq \min_{h \in \mathcal{H}} L_{\mathcal{D}}(h) + \varepsilon$的要求。允许算法输出来自$\mathcal{H}'$的假设被称为自主表示学习，而恰当学习则要求算法必须从$\mathcal{H}$中返回一个假设。自主表示学习有时也被称为"不当学习"，尽管这种学习方式本身并无任何不当之处。
 \end{remark}

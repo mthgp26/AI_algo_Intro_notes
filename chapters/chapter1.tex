@@ -1,98 +1,134 @@
 % chapter1.tex
-\chapter{学习问题的基础框架}
-\section{基本概念}
+\chapter{}
+\section{}
 
-\begin{definition}[学习问题的基本要素]
-学习器的输入包含以下要素：
-\begin{itemize}
-    \item \textbf{域集（Domain set）}：一个任意的集合$X$，即我们可能希望标记的对象集合。例如，木瓜学习问题中域集是所有木瓜的集合。域点通常由特征向量（如木瓜的颜色和软度）表示，也称域点为实例，称$X$为实例空间。
-    \item \textbf{标签集（Label set）}：限制为两个元素的集合，通常为$\{0,1\}$或$\{-1,+1\}$，记为$Y$。在木瓜问题中$Y=\{0,1\}$，1代表好吃，0代表不好吃。
-    \item \textbf{训练数据（Training data）}：$S = \{(x_1,y_1), (x_2,y_2), \dots, (x_m,y_m)\}$是$X \times Y$空间中一组有限序列的配对数据，即带有标签的域点序列。这类标注示例称为训练样本，$S$称为训练集。
-    \item \textbf{预测规则}：学习器输出一个函数$h：X \to Y$，称为预测器、假设或分类器，用于预测新域点的标签。用$A(S)$表示学习算法$A$在接收到训练序列$S$时返回的假设。
-\end{itemize}
-\end{definition}
+学习器的输入包括以下要素。域集（Domain set）：一个任意的集合$X$，这是一组我们可能希望标记的对象。例如，在前面提到的木瓜学习问题中，域集将是所有木瓜的集合。通常，这些域点将由一个特征向量（如木瓜的颜色和软度）来表示（不是数学里的特征向量，是character）。也称域点为实例，并称$X$为实例空间。
 
-\noindent 训练数据的生成过程：假定实例由某种概率分布$\mathcal{D}$（关于$X$）生成。注：(1) 不假设学习器对$\mathcal{D}$有任何了解；(2) 就所讨论的学习任务而言，$\mathcal{D}$可以是任意概率分布。至于标签，假定存在正确的标注函数$f: X \to Y$，且对所有$i$有$y_i = f(x_i)$。标注函数对学习器而言是未知的。训练数据$S$中的每一对数据由以下步骤生成：首先根据$\mathcal{D}$抽样得到$x_i$，然后由$f$对其进行标注。
+标签集（Label set）：将标签集限制为两个元素的集合，通常为$\{0,1\}$或$\{-1,+1\}$。令$Y$表示可能的标签集。在木瓜问题示例中，$Y$为$\{0,1\}$，其中1代表好吃，0代表不好吃。
 
-\begin{definition}[分类器的误差]
-预测规则$h: X \to Y$的误差（泛化误差、风险或真实误差）定义为：
+训练数据（Training data）：$S = \{(x_1,y_1), (x_2,y_2), \dots, (x_m,y_m)\}$是$X \times Y$空间中一组有限序列的配对数据，即一系列带有标签的域点序列。这是学习器可获取的输入信息（例如：一组品尝过并记录其颜色、软度和是否好吃的被标记木瓜）。这类标注示例通常被称为训练样本，将$S$称为一个训练集。
+
+学习器被要求输出一条预测规则$h: X \to Y$。该函数亦被称作预测器、假设或分类器。预测器可用于预测新领域点的标签。以关于木瓜的示例为例，这条规则是学习器将用以预测木瓜是否好吃的一条准则。使用符号$A(S)$来表示由学习算法$A$在接收到训练序列$S$时返回的假设。
+
+训练数据的生成过程：假定实例（即木瓜）是由某种概率分布生成的（该分布代表了地域、环境等决定因素），将这种关于$X$的概率分布记为$\mathcal{D}$。注：（1）并不假设学习器对这类分布有任何了解；（2）就所讨论的特定学习任务类型而言，可以是任何任意的概率分布。至于标签，假定存在某种"正确"的标注函数$f: X \to Y$，且对于所有$i$，$y_i = f(x_i)$。注：标注函数对学习器而言是未知的。训练数据$S$中的每一对数据均由以下步骤生成：首先根据$\mathcal{D}$抽样得到一个点$x_i$，然后由$f$对其进行标注。
+
+定义分类器的误差为其在由上述基础分布生成的随机数据点上未能预测出正确标签的概率（换言之，$h$的误差是指根据分布$\mathcal{D}$抽取一个随机样本，使得$h(x)$不等于$f(x)$的概率）。给定一个域子集$A \subset X$，概率分布$\mathcal{D}$赋予一个数$\mathcal{D}(A)$，该数决定观察到点$x \in A$的可能性（在许多情况下，将$A$视为一个事件，并使用函数$\pi: X \to \{0,1\}$来表示它，即$A = \{x \in X: \pi(x) = 1\}$；还使用符号$\mathbb{P}_{x \sim \mathcal{D}}[\pi(x)]$来表示$\mathcal{D}(A)$）。
+
+定义预测规则$h: X \to Y$的误差为：
 \[
-L_{\mathcal{D}, f}(h) \stackrel{\text{def}}{=} \underset{x \sim \mathcal{D}}{\mathbb{P}}[h(x) \neq f(x)] \stackrel{\text{def}}{=} \mathcal{D}(\{x: h(x) \neq f(x)\}).
+L_{\mathcal{D}, f}(h) \stackrel{\text{def}}{=} \mathop{\mathbb{P}}_{x \sim \mathcal{D}}[h(x) \neq f(x)] \stackrel{\text{def}}{=} \mathcal{D}(\{x: h(x) \neq f(x)\}).
 \]
-下标$(\mathcal{D},f)$表示该误差根据概率分布$\mathcal{D}$和标注函数$f$衡量。该误差有多个别名：泛化误差、风险或真实误差。
-\end{definition}
+（即$h$的误差定义为随机选取一个满足$h(x) \neq f(x)$的样本$x$的概率。）注：（1）下标$(\mathcal{D},f)$表示该误差是根据概率分布$\mathcal{D}$和标注函数$f$来衡量的；（2）$L_{\mathcal{D}, f}(h)$有着多个别名，如泛化误差、风险或$h$的真实误差。
 
-\noindent 学习算法输入训练集$S$（从未知分布$\mathcal{D}$抽样、由未知函数$f$标注），输出预测器$h_{S}: X \to Y$，目标是最小化相对于$\mathcal{D}$和$f$的误差。由于$\mathcal{D}$和$f$未知，学习器无法直接获得真实误差。
+关于学习器可获得信息的说明：学习器对分布$\mathcal{D}$以及标注函数$f$均一无所知。以木瓜的示例为例，刚刚抵达南方某一地区，对于当地木瓜的分布情况以及如何预测其是否好吃全然不知。学习器与环境的互动方式只能通过观察训练集来实现。
 
-\begin{definition}[训练误差（经验风险）]
-可由学习器自行计算的误差——训练误差（分类器在训练样本上的误差）：
+一种学习算法的输入为训练集$S$，该数据集是从未知的分布$\mathcal{D}$中抽样得到的，并由某种标注函数$f$进行标注。算法应输出一个预测器$h_S: X \to Y$。算法的目标在于找到$h_S$，使其相对于未知的$\mathcal{D}$和$f$而言能够最小化误差。由于$\mathcal{D}$和$f$对于学习器而言是未知的，因此学习器无法直接获得真正的误差信息。
+
+一个可由学习器自行计算的有用误差概念是：训练误差（即分类器在训练样本上产生的误差）：
 \[
-L_{S}(h)\overset{\text{def}}{=}\frac{\left|\{i\in[m]:h(x_{i})\neq y_{i}\}\right|}{m},
+L_S(h) \stackrel{\text{def}}{=} \frac{\left|\{i \in [m] : h(x_i) \neq y_i\}\right|}{m},
 \]
-其中$[m]=\{1,\ldots,m\}$，也称为经验误差或经验风险。
-\end{definition}
+其中$[m] = \{1,\ldots,m\}$，也称为经验误差或经验风险。
 
-\begin{definition}[经验风险最小化（ERM）]
-提出一个能使$L_{S}(h)$达到最小值的预测器$h$的学习范式，称为经验风险最小化（Empirical Risk Minimization, ERM）。
-\end{definition}
+由于训练样本是学习器获取外界信息的唯一途径，因此有理由去探寻一种能在这些数据上取得良好效果的解决方案。这种学习范式，即提出一个能够使$L_S(h)$达到最小值的预测器$h$，被称为经验风险最小化ERM（Empirical Risk Minimization）。
 
-\begin{example}[ERM失败——过拟合]
-考虑木瓜预测问题。假设概率分布$\mathcal{D}$使实例在灰色方格内均匀分布，标注函数$f$根据实例是否位于蓝色方格内确定标签。灰色方格面积为2，蓝色方格面积为1。考虑预测器：
+尽管ERM规则看起来非常自然，但如果不谨慎，这种方法可能会失败。为了说明这种失败，回到根据木瓜的软度和颜色预测其是否好吃的学习问题，考虑以下所示的一个样本。假设概率分布$\mathcal{D}$使得实例在灰色方格内均匀分布，而标注函数$f$则根据实例是否位于蓝色方格内部来确定标签为1（若实例位于蓝色方格内）或0（若实例不在蓝色方格内）。图中灰色方格的面积为2，蓝色方格的面积为1。考虑以下预测器：
 \[
-h_{S}(x)=\left\{\begin{array}{ll}y_{i}&\text{if }\exists i\in[m]\text{ s.t. }x_{i}=x\\0&\text{otherwise.}\end{array}\right.
+h_S(x) = \left\{\begin{array}{ll} y_i & \text{if } \exists i \in [m] \text{ s.t. } x_i = x \\ 0 & \text{otherwise.} \end{array}\right.
 \]
-显然$L_{S}(h_{S}) = 0$，因此ERM会选择它。然而真实误差$L_{D,f}(h_{S}) = 1/2$。这种现象称为\textbf{过拟合}——假设与训练数据过于吻合时发生。
-\end{example}
+
+显然，无论样本内容如何，$L_S(h_S)$都等于0，因此这一预测器会被ERM算法选择（它是经验性最小成本预测器之一；任何分类器都无法实现更低的误差）。另一方面，对于仅基于有限实例预测标签1的任何分类器而言，其真实的误差率在此情况下为1/2。因此，$L_{\mathcal{D},f}(h_S)$等于1/2。这就找到了一种在训练集上表现优异的预测器，但其在实际中的表现却非常糟糕。这种现象被称为过拟合。从直觉上看，过拟合发生在当我们的假设与训练数据"过于吻合"时。
 
 \section{基于归纳偏置的经验风险最小化}
 
-ERM规则可能导致过拟合，但我们可以对其进行修正。常见解决方案是将ERM应用于\textbf{受限搜索空间}：事先选定一个预测器集合，称为\textbf{假设类}，记为$\mathcal{H}$。
+ERM规则可能会导致过拟合现象。然而，不会就此放弃ERM范式，而是会设法对其进行修正。将探寻在何种条件下可以确保ERM模型不会出现过拟合的情况，即在何种条件下，当ERM预测器在训练数据上表现出良好性能时，也极有可能在数据分布上有优异表现。
 
-\begin{definition}[受限ERM与归纳偏置]
-对于给定的假设类$\mathcal{H}$和训练集$S$，$\mathcal{ERM}_{\mathcal{H}}$学习器选择$S$上误差最低的预测器$h\in\mathcal{H}$：
+常见的解决方案是将ERM学习规则应用于受限搜索空间。事先（见到数据之前）选定一个预测器集合，称之为假设类，记为$\mathcal{H}$，每个$h \in \mathcal{H}$都是$X \to Y$的函数。对于给定的假设类$\mathcal{H}$和训练样本集$S$，$\mathcal{ERM}_{\mathcal{H}}$学习器利用ERM规则来选择在$S$上具有最低误差的预测器$h \in \mathcal{H}$，即
 \[
-\mathcal{ERM}_{\mathcal{H}}(S)\in\underset{h\in\mathcal{H}}{\operatorname{argmin}}L_{S}(h).
+\mathcal{ERM}_{\mathcal{H}}(S) \in \underset{h \in \mathcal{H}}{\operatorname{argmin}} L_S(h).
 \]
-通过将学习器限制在$\mathcal{H}$中，使其偏向特定预测器集合，此类限制称为\textbf{归纳偏置}。
-\end{definition}
 
-\noindent 学习理论的基本问题是：对于哪些假设类，$\text{ERM}_{\mathcal{H}}$学习不会导致过拟合？选择限制较严的假设类能更好地防止过拟合，但可能导致更强的归纳偏置。
+通过将学习器限制为只能从$\mathcal{H}$中选择一个预测器，使其偏向于特定的一个预测器集合，此类限制通常被称为归纳偏置。由于此类限制的选择是在学习器见到训练数据之前就已确定的，因此原则上应基于关于待学习问题的某些先验知识。例如，对于木瓜是否好吃的预测问题，我们可以选择将$\mathcal{H}$设定为由轴对称矩形（在由颜色和软度坐标确定的空间中）所决定的预测器集合。
+
+稍后将证明，对这一假设类，可以保证$\text{ERM}_{\mathcal{H}}$算法不会出现过拟合的情况。另一方面，先前见到的过拟合示例表明，选择$\mathcal{H}$为一个预测器集合，其中包含所有能够将值1赋给有限域点集合中各域点的函数，这并不足以确保$\text{ERM}_{\mathcal{H}}$算法不会出现过拟合的现象。学习理论中一个基本问题是：对于哪些假设类，$\text{ERM}_{\mathcal{H}}$学习不会导致过拟合？直觉上，选择一种限制较严的假设类可以更好地防止过拟合，但与此同时也可能导致更强的归纳偏置。稍后将探讨这一基本的取舍问题。
 
 \subsection{有限假设类}
 
-对假设类施加的最简单限制是限制其规模$|\mathcal{H}|$。将预测规则局限于有限假设类可视为一种相对温和的限制——例如$\mathcal{H}$可以是所有可由至多$10^9$比特代码编写的C++程序实现的预测器集合。
+对类别施加的最简单形式的限制是为其规模（即集合$\mathcal{H}$中预测器$h$的数量）设定上限。我们将证明，如果$\mathcal{H}$是一个有限类，且所基于的训练样本规模足够大（对训练样本规模的要求依赖于$\mathcal{H}$的规模），$\text{ERM}_{\mathcal{H}}$便不会出现过拟合现象。
 
-设$\mathcal{H}$是一个有限假设类，$h_{S}$表示$\text{ERM}_{\mathcal{H}}$的输出：
+将学习器可选择的预测规则局限于某些有限假设类内，可被视为一种相对温和的限制。例如，$\mathcal{H}$可以是所有可由至多$10^9$比特代码编写的C++程序实现的预测器的集合。在预测木瓜是否好吃的示例中，先前曾提到过轴对称矩形这一类别。尽管这是一个无限类，但如果我们将实数的表示方式进行离散化处理，例如采用64比特浮点表示法，那么假设类便成为了一个有限类。
+
+设$\mathcal{H}$是一个有限假设类，我们来分析$\text{ERM}_{\mathcal{H}}$学习规则的性能。对于训练样本集$S$，按照标签函数$f: X \to Y$对其进行标注，$h_S$表示应用$\text{ERM}_{\mathcal{H}}$算法对$S$进行处理的所得结果，即：
 \[
-h_{S} \in \underset{h\in\mathcal{H}}{\text{argmin }} L_{S}(h).
+h_S \in \underset{h \in \mathcal{H}}{\text{argmin }} L_S(h).
 \]
 
+做以下简化假设。
+
 \begin{definition}[可实现性假设]
-存在$h^{*} \in \mathcal{H}$使得$L_{\mathcal{D},f}(h^{*}) = 0$。这意味着在训练集$S$上$\mathbb{P}\{L_{S}(h^{*}) = 0\} = 1$，从而对每一个ERM假设$h_{S}$有$L_{S}(h_{S}) = 0$。
+存在$h^{*} \in \mathcal{H}$使得$L_{\mathcal{D},f}(h^{*}) = 0$。
 \end{definition}
 
-\begin{definition}[独立同分布假设]
-训练集中的样本对分布$\mathcal{D}$独立同分布（i.i.d.），即$S$中的每个$x_{i}$由$\mathcal{D}$独立采样得到，再由$f$标注。表示为$S \sim \mathcal{D}^{m}$。
-\end{definition}
+\begin{remark}
+这意味着在训练样本集$S$上（其中样本根据分布$\mathcal{D}$进行采样并由$f$进行标注），有$\mathbb{P}\{L_S(h^{*}) = 0\} = 1$。可实现性假设意味着对于每一个ERM假设$h_S$，我们有$L_S(h_S) = 0$。然而，我们关注的是$h_S$的真实风险$L_{\mathcal{D},f}(h_S)$，而非其经验风险。
+\end{remark}
 
-\noindent 由于$L_{\mathcal{D},f}(h_{S})$取决于随机采样的训练集$S$，它本身是一个随机变量。用$\delta$表示获得非代表性样本的概率（置信参数），用$\varepsilon$表示精度参数，事件$L_{\mathcal{D},f}(h_{S})>\varepsilon$视为学习失败。
+显然，对于仅能获得训练样本集$S$的学习算法而言，关于分布$\mathcal{D}$可能产生的误差应取决于$\mathcal{D}$与$S$之间的关系。一个常见的假设是训练样本集$S$是由从分布$\mathcal{D}$中独立抽取的样本点组成的。
 
-令$S|_{x} = (x_{1}, \ldots, x_{m})$，希望得到$\mathcal{D}^{m}(\{S|_{x}: L_{(\mathcal{D}, f)}(h_{S}) > \epsilon\})$的上界。设$\mathcal{H}_{B} = \{h \in \mathcal{H}: L_{(\mathcal{D}, f)}(h) > \epsilon\}$为坏假设集合，$M = \{S|_{x}: \exists h \in \mathcal{H}_{B}, L_{S}(h) = 0\}$为误导样本集。由可实现性假设，只有当样本落入$M$时事件$L_{\mathcal{D},f}(h_S) > \varepsilon$才可能发生，故$\{S|_x: L_{(\mathcal{D},f)}(h_S) > \epsilon\} \subseteq M$。
+\textbf{独立同分布假设：}训练集中的样本对分布$\mathcal{D}$独立且同分布（i.i.d.），即$S$中的每个$x_i$均由分布$\mathcal{D}$独立采样得到，再由标签函数$f$进行标注。此假设表示为$S \sim \mathcal{D}^{m}$，其中$m$为$S$的规模（样本容量），而$\mathcal{D}^{m}$则表示通过分布$\mathcal{D}$选取$m$元组中每个元素时所产生的$m$维概率分布，该过程是独立于$m$元组中其他元素进行的。训练集$S$就像一扇窗口，学习器可通过其获取有关分布$\mathcal{D}$以及标签函数$f$的部分信息。样本的规模越大，就越有可能更准确地反映用于生成该样本的分布和标注方式。
 
-由并集界：
+由于$L_{\mathcal{D},f}(h_S)$取决于训练集$S$，而该训练集又是通过随机采样选取的，因此在选择预测器$h_S$时存在随机性，进而导致风险$L_{\mathcal{D},f}(h_S)$也存在随机性。我们将其视为一个随机变量。期望训练集$S$能够完全确定地引导学习器找到一个优秀的分类器（从$\mathcal{D}$的角度来看）是不现实的，因为总有某种概率使得所选取的训练样本数据恰好严重缺乏对分布$\mathcal{D}$的代表性。
+
+回到预测木瓜是否好吃的例子中，总存在一些（很小的）可能性，我们碰巧品尝到的所有木瓜都不好吃，尽管事实上，比方说，当地70\%的木瓜都是好吃的。在这种情况下，$\text{ERM}_{\mathcal{H}}(S)$是一个常函数，它将每颗木瓜标记为"不好吃"（与当地木瓜的真实分布存在70\%的误差）。因此，我们将在$L_{\mathcal{D},f}(h_S)$不太大的情况下，关注训练集样本的采样概率。通常，我们用$\delta$来表示获得非代表性样本的概率，并将$1-\delta$称为预测的置信参数。
+
+除此之外，由于我们无法保证标签预测的完美性，因此引入另一个用于衡量预测质量的参数：精度参数，通常用$\varepsilon$表示。将事件$L_{\mathcal{D},f}(h_S) > \varepsilon$解释为学习器学习失败情况；反之，若$L_{\mathcal{D},f}(h_S) \leq \varepsilon$，则视学习算法的输出为一种大致正确的预测结果。因此（对固定的某个标签函数$f: X \to Y$），我们感兴趣的是$m$元组样本采样导致学习器学习失败的概率的上界估计。
+
+令$S|_x = (x_1, x_2, \cdots, x_m)$为训练集中的样本。我们希望得到
+\[
+\mathcal{D}^{m}\left(\{S|_x: L_{(\mathcal{D}, f)}(h_S) > \epsilon\}\right)
+\]
+的上界。设$\mathcal{H}_{B}$为"坏"假设的集合，即
+\[
+\mathcal{H}_{B} = \{h \in \mathcal{H}: L_{(\mathcal{D}, f)}(h) > \epsilon\}.
+\]
+此外，设
+\[
+M = \{S|_x: \exists h \in \mathcal{H}_{B}, L_{S}(h) = 0\}.
+\]
+
+具有误导性的样本集：对于每一个$S|_x \in M$，都存在一个"差"假设$h \in \mathcal{H}_B$，该假设在$S|_x$上看起来像是"好"假设。我们希望限制事件$L_{\mathcal{D},f}(h_S) > \varepsilon$的概率。然而，由于可实现性假设意味着$L_S(h_S) = 0$，由此可得，只有当存在某个$h \in \mathcal{H}_B$使得$L_S(h) = 0$时，事件$L_{\mathcal{D},f}(h_S) > \varepsilon$才有可能发生。换言之，只有当样本落入误导样本集$M$中时，该事件才会发生。
+
+这意味着$\{S|_x: L_{(\mathcal{D},f)}(h_S) > \epsilon\} \subseteq M$。可以将$M$重写为$M = \bigcup_{h \in \mathcal{H}_B} \{S|_x: L_S(h) = 0\}$。因此，
+\[
+\mathcal{D}^m(\{S|_x: L_{(\mathcal{D},f)}(h_S) > \epsilon\}) \leq \mathcal{D}^m(M) = \mathcal{D}^m\left(\bigcup_{h \in \mathcal{H}_B} \{S|_x: L_S(h) = 0\}\right).
+\]
+
+\begin{lemma}[并集界]
+对于任意两个集合$A$和$B$及一个分布$\mathcal{D}$，我们有$\mathcal{D}(A \cup B) \leq \mathcal{D}(A) + \mathcal{D}(B)$。
+\end{lemma}
+
+将并集界应用于右侧可得
 \[
 \mathcal{D}^m(\{S|_x: L_{(\mathcal{D},f)}(h_S) > \epsilon\}) \leq \sum_{h \in \mathcal{H}_B} \mathcal{D}^m(\{S|_x: L_S(h) = 0\}).
 \]
 
-固定$h \in \mathcal{H}_B$，事件$L_S(h) = 0$等价于$h(x_i) = f(x_i), i = 1, \cdots, m$。由i.i.d.假设：
+对前一不等式的右侧每一项进行界定。固定某个"差"假设$h \in \mathcal{H}_B$，事件$L_S(h) = 0$等价于事件$h(x_i) = f(x_i), i = 1, \cdots, m$。由于训练集中的样本是独立同分布采样的，因此我们得到
 \[
-\mathcal{D}^m(\{S|_x: L_S(h) = 0\}) = \prod_{i=1}^{m} \mathcal{D}(\{x_i: h(x_i) = f(x_i)\}) \leq (1 - \epsilon)^{m} \leq e^{-\epsilon m}.
+\mathcal{D}^m(\{S|_x: L_S(h) = 0\}) = \mathcal{D}^m(\{S|_x: \forall i, h(x_i) = f(x_i)\}) = \prod_{i=1}^{m} \mathcal{D}(\{x_i: h(x_i) = f(x_i)\}).
 \]
 
-因此$\mathcal{D}^m(\{S|x: L_{(\mathcal{D},f)}(h_S) > \epsilon\}) \leq |\mathcal{H}| e^{-\epsilon m}$。
+由训练集中每个元素独立采样，我们有$\mathcal{D}(\{x_i: h(x_i) = y_i\}) = 1 - L_{(\mathcal{D},f)}(h) \leq 1 - \epsilon$，其中最后一个不等式由$h \in \mathcal{H}_B$得到。将此不等式代入前式，并利用不等式$1 - \epsilon \leq e^{-\epsilon}$，对于每一个$h \in \mathcal{H}_B$，可得
+\[
+\mathcal{D}^m(\{S|_x: L_S(h) = 0\}) \leq (1 - \epsilon)^{m} \leq e^{-\epsilon m}.
+\]
 
-\begin{theorem}[有限假设类的PAC学习]
-设$\mathcal{H}$是一个有限假设类，$\delta \in (0,1)$，$\epsilon > 0$，$m$为满足$m \geq \frac{\log(|\mathcal{H}|/\delta)}{\epsilon}$的整数。则对于任何标签函数$f$以及任何分布$\mathcal{D}$，只要满足可实现性假设，且选择大小为$m$的i.i.d.训练集$S$，则至少以$1 - \delta$的概率，对每一个ERM假设$h_S$有$L_{(\mathcal{D},f)}(h_S) \leq \epsilon$。
+从而有
+\[
+\mathcal{D}^m(\{S|_x: L_{(\mathcal{D},f)}(h_S) > \epsilon\}) \leq |\mathcal{H}_B| e^{-\epsilon m} \leq |\mathcal{H}| e^{-\epsilon m}.
+\]
+
+\begin{theorem}
+设$\mathcal{H}$是一个有限假设类，$\delta \in (0,1)$，$\epsilon > 0$，$m$为满足条件$m \geq \frac{\log(|\mathcal{H}|/\delta)}{\epsilon}$的整数，则对于任何标签函数$f$以及任何分布$\mathcal{D}$而言，只要满足可实现性假设（即存在某个$h \in \mathcal{H}$使得$L_{\mathcal{D},f}(h) = 0$），且在选择大小为$m$的独立同分布训练样本集$S$时，至少以$1 - \delta$的概率，对每一个ERM假设$h_S$，有$L_{(\mathcal{D},f)}(h_S) \leq \epsilon$。
 \end{theorem}
 
-\noindent 该定理表明：对于足够大的$m$，在有限假设类上应用$\text{ERM}_{\mathcal{H}}$将大概率（置信度$1-\delta$）近似（误差不超过$\epsilon$）正确。
+上述定理告诉我们，对于足够大的$m$值而言，在有限假设类上应用$\text{ERM}_{\mathcal{H}}$规则将大概率（置信度为$1 - \delta$）近似（误差不超过$\epsilon$）正确。

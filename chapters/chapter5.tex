@@ -1,59 +1,81 @@
-% chapter5.tex
 \chapter{假设类的选择}
 
-学习理论研究的是能在多大程度上使$\mathcal{H}$变得丰富，同时仍保持合理的估计误差。"没有免费午餐"定理表明不存在普适的学习器。选择假设类时面临取舍：范围更广的假设类更可能具有较小逼近误差，但范围受限的假设类可确保估计误差较小。
+学习理论研究的是我们能够在多大程度上使$\mathcal{H}$变得尽量丰富，同时仍能保持合理的估计误差。在许多情况下，实证研究侧重于为特定域集设计优良的假设类。（这里"优良"意指此假设类的逼近误差不会过高）其理念在于：尽管我们并非专家且不知晓如何构建最优分类器，但我们对于手头的具体问题仍具备一些先验知识，这使我们能够设计出既具备良好逼近误差、又具备合理估计误差的假设类。
 
-目标：哪些假设类$\mathcal{H}$是PAC可学习或不可知PAC可学习的？如何刻画学习给定假设类所需的样本复杂度？
+"没有免费午餐"定理表明不存在普适的学习器。每一个学习器都必须被限定于某个特定任务，并利用关于该任务的某些先前知识才能获得成功。迄今为止，我们已通过将输出假设限制于所选假设类来构建先验知识模型。在选择假设类时，我们面临着一个取舍问题：是选择范围更广或更复杂的假设类，其更有可能具有较小的逼近误差，还是选择范围更受限的假设类，其可确保估计误差较小。
+
+ERM$_{\mathcal{H}}$规则中的误差可分解为近似误差和估计误差。近似误差取决于我们的先验知识（由假设类$\mathcal{H}$的选择来反映）与潜在的未知分布之间的契合程度。PAC可学习性的定义则要求估计误差在所有分布上均能被统一限制在一定范围内。截至目前，我们已发现有限类是可学习的，但所有函数（覆盖无限规模域）的假设类则不是可学习的。是什么因素使得一类可学习而另一类不可学习呢？无限规模假设类是否可能具有可学习性？如果可能，那么决定其样本复杂度的因素又是什么？
+
+目标：哪些假设类$\mathcal{H}$是PAC可学习或不可知PAC可学习的？如何准确描述学习给定假设类所需的样本复杂度？首先表明，无限假设类确实可以具备可学习性，由此推导出假设类有限性并非可学习性的必要条件。对二分类问题带0-1损失函数的情形，对可学习假设类进行了简明扼要的刻画。（依赖于瓦普尼克-切尔沃嫩基斯维度（VC-维度）的集合论概念，并给出了若干实例）
 
 \section{无限大小的假设类可以被学习}
 
-有限假设类是可学习的，但假设类的有限性并非可学习性的必要条件。
+在前面的章节中，我们已看到有限假设类是可学习的，而且实际上有限假设类样本复杂度的上限被其规模的对数所限定。为了证明假设类的规模并非对其样本复杂度的恰当表征，我们首先呈现一个关于无限规模假设类且可学习的简单示例。
 
-\begin{example}[阈值函数假设类]
-设$\mathcal{H}$为定义在实数集上的阈值函数的集合，即$\mathcal{H}=\{h_{a}:a\in\mathbb{R}\}$，其中$h_{a}:\mathbb{R}\rightarrow\{0,1\}$定义为$h_{a}(x)=\mathbbm{1}_{[x<a]}$。$\mathcal{H}$是无限假设类，但以下引理表明在PAC模型中使用ERM算法可以学习$\mathcal{H}$。
+\begin{example}
+设$\mathcal{H}$为定义在实数集上的阈值函数的集合，即$\mathcal{H} = \{h_a : a \in \mathbb{R}\}$，其中$h_a : \mathbb{R} \to \{0,1\}$定义为$h_a(x) = \mathbbm{1}_{[x < a]}$。（$\mathbbm{1}_{[x < a]}$表示当$x<a$时为1，否则为0）显然，$\mathcal{H}$是无限假设类。然而，以下引理表明，在PAC模型中使用ERM算法可以学习$\mathcal{H}$。
 \end{example}
 
-\begin{lemma}[阈值函数的PAC可学习性]
-设$\mathcal{H}$为阈值函数假设类，则$\mathcal{H}$可通过ERM规则进行PAC学习，其样本复杂度为$m_{\mathcal{H}}(\varepsilon,\delta)\leq\lceil\log(2/\delta)/\varepsilon\rceil$。
+\begin{lemma}
+设$\mathcal{H}$为前面定义的阈值函数假设类，则$\mathcal{H}$可通过ERM规则进行PAC学习，其样本复杂度为$m_{\mathcal{H}}(\varepsilon,\delta) \leq \lceil \log(2/\delta)/\varepsilon \rceil$。
 \end{lemma}
 
 \begin{proof}
-设$a^{*}$为阈值使$h^{*}(x)=\mathbbm{1}_{[x<a^{*}]}$满足$L_{\mathcal{D}}(h^{*})=0$。设$a_{0}<a^{*}<a_{1}$满足$\mathbb{P}_{x\sim\mathcal{D}_x}[x\in(a_{0},a^{\star})]=\mathbb{P}_{x\sim\mathcal{D}_x}[x\in(a^{\star},a_{1})]=\epsilon$。给定训练集$S$，令$b_{0}=\max\{x:(x,1)\in S\}$，$b_{1}=\min\{x:(x,0)\in S\}$，$b_{S}$对应ERM假设$h_{S}$的阈值。
+设$a^{*}$为一个阈值，使得假设$h^{*}(x) = \mathbbm{1}_{[x < a^{*}]}$达到$L_{\mathcal{D}}(h^{*}) = 0$。设$\mathcal{D}_x$为域集$X$上的边缘分布，且设$a_0 < a^{*} < a_1$满足
+\[
+\mathop{\mathbb{P}}_{x \sim \mathcal{D}_x}[x \in (a_0, a^{\star})] = \mathop{\mathbb{P}}_{x \sim \mathcal{D}_x}[x \in (a^{\star}, a_1)] = \varepsilon.
+\]
+（如果$\mathcal{D}_x(-\infty, a^{*}) \leq \varepsilon$，则我们设定$a_0 = -\infty$，对$a_1$作类似处理）
 
-$L_{\mathcal{D}}(h_{S})\leq\varepsilon$的充分条件是$b_{0}\geq a_{0}$和$b_{1}\leq a_{1}$。由并集界：
+给定训练集$S$，令$b_0 = \max\{x : (x,1) \in S\}$，$b_1 = \min\{x : (x,0) \in S\}$。（如果$S$中不存在正例样本，则设定$b_0 = -\infty$；如果$S$中不存在负例样本，则设定$b_1 = \infty$）令$b_S$对应ERM假设$h_S$所对应的阈值，即$b_S \in (b_0, b_1)$。
+
+因此，$L_{\mathcal{D}}(h_S) \leq \varepsilon$的充分条件是$b_0 \geq a_0$和$b_1 \leq a_1$。换言之：
 \[
-\mathbb{P}[L_{\mathcal{D}}(h_{S})>\epsilon]\leq\mathbb{P}[b_{0}<a_{0}]+\mathbb{P}[b_{1}>a_{1}].
+\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[L_{\mathcal{D}}(h_S) > \varepsilon] \leq \mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_0 < a_0 \vee b_1 > a_1],
 \]
-事件$b_{0}<a_{0}$当且仅当$S$中所有样本都不在区间$(a_{0},a^{*})$内，故$\mathbb{P}[b_{0}<a_{0}]=(1-\epsilon)^{m}\leq e^{-\epsilon m}$。同理$\mathbb{P}[b_{1}>a_{1}]\leq e^{-\epsilon m}$。因此
+使用并集界有
 \[
-\mathbb{P}[L_{\mathcal{D}}(h_{S})>\epsilon]\leq 2e^{-\epsilon m}.
+\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[L_{\mathcal{D}}(h_S) > \varepsilon] \leq \mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_0 < a_0] + \mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_1 > a_1].
 \]
-令$\delta=2e^{-\epsilon m}$，得$m\geq\frac{\log(2/\delta)}{\epsilon}$。
+事件$b_0 < a_0$发生当且仅当$S$中的所有样本都不在区间$(a_0, a^{*})$内，即有
+\[
+\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_0 < a_0] = \mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[\forall (x,y) \in S,\, x \notin (a_0, a^{\star})] = (1-\varepsilon)^m \leq e^{-\varepsilon m}.
+\]
+类似地，$\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_1 > a_1] \leq e^{-\varepsilon m}$。因此，
+\[
+\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[L_{\mathcal{D}}(h_S) > \varepsilon] \leq 2e^{-\varepsilon m}.
+\]
+令$\delta = 2e^{-\varepsilon m}$，可得$m \geq \frac{\log(2/\delta)}{\varepsilon}$。由此，$m_{\mathcal{H}}(\varepsilon,\delta) \leq \lceil \log(2/\delta)/\varepsilon \rceil$。
 \end{proof}
 
-\noindent 由此可见，有限性是可学习性的充分条件，但非必要条件。一种称为\textbf{VC维度}的属性能够恰当地表征假设类的可学习性。
+由此可见，尽管$\mathcal{H}$的有限性是其具有可学习性的一个充分条件，但它并非必要条件。正如我们将要展示的，一种被称为假设类的VC维度的属性能够恰当地表征其可学习性。
 
 \begin{definition}[$\mathcal{H}$对$C$的限制]
-设$\mathcal{H}$为从$X$到$\{0,1\}$的函数的集合，$C=\{c_{1},c_{2},\cdots,c_{m}\}\subset X$，$\mathcal{H}$对$C$的限制是指可从$\mathcal{H}$中推导出的、由$C$到$\{0,1\}$映射而成的所有函数组成的集合：
+设$\mathcal{H}$为从$X$到$\{0,1\}$的函数的集合，且$C = \{c_1, c_2, \cdots, c_m\}$为$X$的子集，$\mathcal{H}$对$C$的限制是指可从$\mathcal{H}$中推导出的、由$C$到$\{0,1\}$映射而成的所有函数组成的集合，即：
 \[
-\mathcal{H}_{C}=\{(h(c_{1}),\ldots, h(c_{m})):h\in\mathcal{H}\}\subset\{0,1\}^{|C|}.
+\mathcal{H}_C = \{(h(c_1), \ldots, h(c_m)) : h \in \mathcal{H}\},
 \]
+其中，将每个从$C$到$\{0,1\}$的函数表示为$\{0,1\}^{|C|}$中的一个向量。
 \end{definition}
 
+如果$\mathcal{H}$对$C$的限制是所有从$C$到$\{0,1\}$的函数的集合，则我们称$\mathcal{H}$打散了集合$C$。
+
 \begin{definition}[打散]
-假设类$\mathcal{H}$打散一个有限集合$C\subset X$，当且仅当$\mathcal{H}$在$C$上的限制是所有从$C$到$\{0,1\}$的函数的集合，即$|\mathcal{H}_{C}|=2^{|C|}$。
+假设类$\mathcal{H}$打散一个有限集合$C \subset X$，当且仅当$\mathcal{H}$在$C$上的限制是所有从$C$到$\{0,1\}$的函数的集合，即$\left|\mathcal{H}_C\right| = 2^{|C|}$。
 \end{definition}
 
 \begin{example}
-阈值函数类打散单点集$C=\{c_{1}\}$（取$a=c_{1}+1$得$h_{a}(c_{1})=1$，取$a=c_{1}-1$得$h_{a}(c_{1})=0$），但无法打散两点集$C=\{c_{1},c_{2}\}$（任何阈值无法产生$(0,1)$标签）。
+设$\mathcal{H}$为$\mathbb{R}$上阈值函数的集合，选取集合$C = \{c_1\}$，如果取$a = c_1 + 1$，则$h_a(c_1) = 1$；如果我们取$a = c_1 - 1$，则$h_a(c_1) = 0$。因此，$\mathcal{H}_C$包含了所有从$C$映射到$\{0,1\}$的函数，故$\mathcal{H}$打散了集合$C = \{c_1\}$。
 \end{example}
 
-\begin{theorem}[VC维度与不可学习性]
-设$\mathcal{H}$为由$X$映射到$\{0,1\}$的函数构成的假设类，$m$为训练集规模。设存在一个大小为$2m$的集合$C\subset X$被$\mathcal{H}$打散。那么对于任何学习算法$A$，都存在$X\times\{0,1\}$上的一个分布$\mathcal{D}$以及一个预测器$h\in\mathcal{H}$，使得$L_{\mathcal{D}}(h)=0$，但对$S\sim\mathcal{D}^{m}$，至少以$1/7$的概率有$L_{\mathcal{D}}(A(S))\geq1/8$。
+选取集合$C = \{c_1, c_2\}$，$c_1 < c_2$。任何属于$\mathcal{H}$的函数都无法产生$(0,1)$（因为任何将标签$0$分配给$c_1$的阈值也必然会将标签$0$分配给$c_2$）。因此，并非所有从$C$映射到$\{0,1\}$的函数都包含在$\mathcal{H}_C$中，故$C = \{c_1, c_2\}$并未被$\mathcal{H}$打散。
+
+\begin{theorem}
+设$\mathcal{H}$为由$X$映射到$\{0,1\}$的函数构成的假设类，$m$为训练集规模，设存在一个大小为$2m$的集合$C \subset X$，该集合被$\mathcal{H}$打散。那么，对于任何学习算法$A$，都存在$X \times \{0,1\}$上的一个分布$\mathcal{D}$以及一个预测器$h \in \mathcal{H}$，使得$L_{\mathcal{D}}(h) = 0$，但对所选样本集$S \sim \mathcal{D}^m$，至少以$1/7$的概率使得$L_{\mathcal{D}}(A(S)) \geq 1/8$。
 \end{theorem}
 
 \begin{definition}[VC维度]
-假设类$\mathcal{H}$的VC维度，记为$\mathrm{VCdim}(\mathcal{H})$，是指可由$\mathcal{H}$打散的集合$C\subset X$的最大规模。若$\mathcal{H}$能打散任意大规模的集合，则称其具有无限VC维度。
+假设类$\mathcal{H}$的VC维度，记为$\mathrm{VCdim}(\mathcal{H})$，是指可由$\mathcal{H}$打散的集合$C \subset X$的最大规模。如果$\mathcal{H}$能够打散任意大规模的集合，则称其具有无限VC维度。
 \end{definition}
 
 \begin{theorem}
@@ -61,28 +83,30 @@ $L_{\mathcal{D}}(h_{S})\leq\varepsilon$的充分条件是$b_{0}\geq a_{0}$和$b_
 \end{theorem}
 
 \begin{proof}
-由于$\mathcal{H}$具有无限的VC维度，对于任意$m$，都存在规模为$2m$的集合$C\subset X$被$\mathcal{H}$打散，由前述定理即得证。
+由于$\mathcal{H}$具有无限的VC维度，对于任意训练集大小$m$，都存在一个规模为$2m$的集合$C \subset X$，该集合被$\mathcal{H}$打散，由前述定理即可得证。
 \end{proof}
 
 \section{一些示例}
 
-为证明$\mathrm{VCdim}(\mathcal{H})=d$，需证明：(1) 存在大小为$d$的集合$C$被$\mathcal{H}$打散；(2) 每个大小为$d+1$的集合$C$都不被$\mathcal{H}$打散。
+本节计算几个假设类的VC维度。为了证明$\mathrm{VCdim}(\mathcal{H}) = d$，我们需要证明：
+\begin{enumerate}
+    \item 存在一个大小为$d$的集合$C$，该集合被$\mathcal{H}$打散。
+    \item 每个大小为$d+1$的集合$C$都不被$\mathcal{H}$打散。
+\end{enumerate}
 
-\begin{property}[有限假设类的VC维度]
-设$\mathcal{H}$为有限假设类，则$|\mathcal{H}_C|\leq|\mathcal{H}|$，因此若$|\mathcal{H}|<2^{|C|}$则$C$无法被$\mathcal{H}$打散，故$\mathrm{VCdim}(\mathcal{H})\leq\log_2(|\mathcal{H}|)$。但VC维度可能远小于$\log_2|\mathcal{H}|$（例如阈值函数类$|\mathcal{H}|=k$但$\mathrm{VCdim}=1$）。
-\end{property}
+\noindent\textbf{有限假设类。}设$\mathcal{H}$为一个有限假设类，显然，对于任何集合$C$，我们有$|\mathcal{H}_C| \leq |\mathcal{H}|$，因此若$|\mathcal{H}| < 2^{|C|}$，则$C$便无法被$\mathcal{H}$打散。这意味着$\mathrm{VCdim}(\mathcal{H}) \leq \log_2(|\mathcal{H}|)$。这表明可以从更为普遍的VC维度有限的假设类的PAC可学习性得到有限假设类的PAC可学习性。
 
-\begin{property}[VC维度与参数数量]
-VC维度不一定等于参数数量。例如$X=\mathbb{R}$，$\mathcal{H}=\{h_{\theta}:\theta\in\mathbb{R}\}$，$h_{\theta}(x)=\mathbbm{1}_{[0.5\sin(\theta x)]}$，可证$\mathrm{VCdim}(\mathcal{H})=\infty$。
-\end{property}
+然而，需注意的是，有限假设类$\mathcal{H}$的VC维度可能显著小于$\log_2|\mathcal{H}|$。例如，设$X = \{1,2,\cdots,k\}$，其中$k$为某个整数，并考虑阈值函数类。则$|\mathcal{H}| = k$，但$\mathrm{VCdim}(\mathcal{H}) = 1$。由于$k$可以取任意大的值，因此$\log_2|\mathcal{H}|$与$\mathrm{VCdim}(\mathcal{H})$之间的差距可以变得非常大。
 
-\begin{example}[平行于轴的矩形]
-设$\mathcal{H}$是平行于轴的矩形指示函数假设类，$\mathcal{H}=\{h_{(a_1,a_2,b_1,b_2)}:a_1\leq a_2, b_1\leq b_2\}$，其中
+\noindent\textbf{VC维度与参数数量。}在前面的示例中，VC维度恰好等于定义假设类的参数数量。尽管这种情况往往属实，但并非总是如此。例如，考虑域$X = \mathbb{R}$以及假设类$\mathcal{H} = \{h_{\theta} : \theta \in \mathbb{R}\}$，其中$h_{\theta} : X \to \{0,1\}$定义为$h_{\theta}(x) = \mathbbm{1}_{[0.5\sin(\theta x)]}$。可以证明$\mathrm{VCdim}(\mathcal{H}) = \infty$，即对于任意$d$，均能找到$d$个点被$\mathcal{H}$打散。
+
+\noindent\textbf{平行于轴的矩形。}设$\mathcal{H}$是平行于轴的矩形指示函数假设类，$\mathcal{H} = \{h_{(a_1,a_2,b_1,b_2)} : a_1 \leq a_2 \text{ and } b_1 \leq b_2\}$，其中
 \[
-h_{(a_1,a_2,b_1,b_2)}(x_1,x_2)=\begin{cases}
-1 & \text{if } a_1\leq x_1\leq a_2\ \text{and}\ b_1\leq x_2\leq b_2 \\
+h_{(a_1,a_2,b_1,b_2)}(x_1,x_2) = \begin{cases}
+1 & \text{if } a_1 \leq x_1 \leq a_2 \text{ and } b_1 \leq x_2 \leq b_2 \\
 0 & \text{otherwise}
 \end{cases}.
 \]
-可以证明$\mathrm{VCdim}(\mathcal{H})=4$。
-\end{example}
+任何属于$\mathcal{H}$的函数都无法产生$(1,0,1)$，因此$\mathcal{H}$并不能打散$C = \{c_1,c_2,c_3\}$。由此得出结论：$\mathrm{VCdim}(\mathcal{H}) = 2$。
+
+考虑任何由5个点组成的集合$C \subset \mathbb{R}^2$。在$C$中，选取最左边的点（其第一个坐标值最小）、最右边的点（第一个坐标值最大）、最下方的点（第二个坐标值最小）和最上方的点（第二个坐标值最大）。为保持描述的普遍性，我们不妨将$C$表示为$\{c_1,c_2,\dots,c_5\}$，且假设$c_5$即为未被选中的点。定义标签为$(1,1,1,1,0)$，通过一个与坐标轴平行的矩形是无法获得这一标签的。事实上，此类矩形必须包含$c_1$、$c_2$、$c_3$和$c_4$；但在这种情况下，该矩形同时也包含了$c_5$，因为其坐标位于由所选点所定义的区间内。因此，$C$并未被$\mathcal{H}$打散，从而得出$\mathrm{VCdim}(\mathcal{H}) = 4$。
