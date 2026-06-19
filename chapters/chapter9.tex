@@ -1,47 +1,23 @@
 \chapter{正则化和稳定性}
 
-凸Lipschitz有界学习问题
+凸Lipschitz有界学习问题和凸光滑有界学习问题——我们将证明这两类学习问题均具有可学习性。对于此两类学习问题中的某些学习问题，有可能可以证明其存在一致收敛性，从而其可通过ERM法则进行学习。然而，并非所有此两类学习问题都具备这一特性。我们将引入另一种学习规则，并证明其能够学习所有凸Lipschitz有界学习问题和凸光滑有界学习问题。
 
-凸光滑有界学习问题
+引入的全新学习范式称为正则损失最小化，简称RLM。在RLM中，我们旨在最小化经验风险与正则化函数之和。正则化函数可用于衡量预测器的复杂度。正则化的另一视角则被视为学习算法的稳定器。如果一个算法的输入稍有变化而对其输出影响不大，则可认为该算法是稳定的。将正式界定稳定性的概念，并证明其与可学习性的密切关联。
 
-我们将证明这两类学习问题均具有可学习性。
+将展示使用$\ell_2$范数作为正则化函数能够使所有凸Lipschitz有界或凸光滑有界学习问题趋于稳定。因此，RLM可以被用作处理凸Lipschitz有界或凸光滑有界学习问题的通用学习规则。
 
-对于此两类学习问题中的某些学习问题，有可能可以证明其存在一致收敛性，从而其可通过ERM法则进行学习。
+\section{正则损失最小化}
 
-然而，并非所有此两类学习问题都具备这一特性。
-
-我们将引入另一种学习规则，并证明其能够学习所有凸Lipschitz有界学习问题和凸光滑有界学习问题。
-
-引入的全新学习范式称为正则损失最小化，简称RLM。在RLM中，我们旨在最小化经验风险与正则化函数之和。
-
-正则化函数可用于衡量预测器的复杂度。
-
-正则化的另一视角则被视为学习算法的稳定器。
-
-如果一个算法的输入稍有变化而对其输出影响不大，则可认为该算法是稳定的。
-
-将正式界定稳定性的概念，并证明其与可学习性的密切关联。
-
-将展示使用 $\ell_2$ 范数作为正则化函数能够使所有凸Lipschitz有界或凸光滑有界学习问题趋于稳定。
-
-因此，RLM可以被用作处理凸Lipschitz有界或凸光滑有界学习问题的通用学习规则。
-
-第一节 正则损失最小化
-
-正则损失最小化(RLM)是一种学习规则，同时最小化经验风险与一个正则化函数。
-
-正则化函数为映射 $R: \mathbb{R}^d \to \mathbb{R}$，而正则损失最小化规则输出一个预测器：
+正则损失最小化（RLM）是一种学习规则，同时最小化经验风险与一个正则化函数。正则化函数为映射$R: \mathbb{R}^d \to \mathbb{R}$，而正则损失最小化规则输出一个预测器：
 \[
 \mathop{\text{argmin}}_{w} (L_S(w) + R(w)).
 \]
 
-有许多可能的正则化函数可供选用，这些函数反映了人们对问题所持有的某些先验知识。
-
-我们将着重探讨一种最为简单的正则化函数：
+有许多可能的正则化函数可供选用，这些函数反映了人们对问题所持有的某些先验知识。我们将着重探讨一种最为简单的正则化函数：
 \[
 R(w) = \lambda\|w\|^2,
 \]
-其中 $\lambda > 0$ 为常数，范数采用 $\ell_2$ 范数，即
+其中$\lambda > 0$为常数，范数采用$\ell_2$范数，即
 \[
 \|w\| = \sqrt{\sum_{i=1}^{d} w_i^2}.
 \]
@@ -50,42 +26,36 @@ R(w) = \lambda\|w\|^2,
 \[
 A(S) = \mathop{\text{argmin}}_{w} (L_S(w) + \lambda\|w\|^2),
 \]
-这种类型的正则化函数通常被称为Tikhonov正则化函数。
-
-对正则化的一种解读是将它视为一种稳定器。我们将定义稳定性的概念，并证明稳定的学习规则不会出现过拟合现象。
-
-首先，让我们以平方损失函数为例，演示RLM规则在线性回归中的应用。
+这种类型的正则化函数通常被称为Tikhonov正则化函数。对正则化的一种解读是将它视为一种稳定器。我们将定义稳定性的概念，并证明稳定的学习规则不会出现过拟合现象。首先，让我们以平方损失函数为例，演示RLM规则在线性回归中的应用。
 
 \section{岭回归}
 
 将RLM规则与Tikhonov正则化应用于具有平方损失函数的线性回归，我们得到以下学习规则：
 \[
-\mathop{\text{argmin}}_{w \in \mathbb{R}^d} \left( \lambda\|w\|_2^2 + \frac{1}{m} \sum_{i=1}^{m} \frac{1}{2} ((w, x_i) - y_i)^2 \right).
+\mathop{\text{argmin}}_{w \in \mathbb{R}^d} \left( \lambda\|w\|_2^2 + \frac{1}{m} \sum_{i=1}^{m} \frac{1}{2} (\langle w, x_i \rangle - y_i)^2 \right).
 \]
 
-使用此方式进行线性回归称为岭回归。
-
-为求解此问题，我们比较目标函数的梯度与零，得到线性方程组 $(2\lambda m I + A)w = b$，
-
-其中 $I$ 是单位矩阵，$A$ 和 $b$ 定义如下
+使用此方式进行线性回归称为岭回归。为求解此问题，我们比较目标函数的梯度与零，得到线性方程组$(2\lambda m I + A)w = b$，其中$I$是单位矩阵，$A$和$b$定义如下
 \[
 A = \left( \sum_{i=1}^{m} x_i x_i^T \right) \quad \text{and} \quad b = \sum_{i=1}^{m} y_i x_i.
 \]
-
 
 由于$A$是一个正半定矩阵，矩阵$2\lambda mI + A$的所有特征值均大于等于$2\lambda m$。因此，该矩阵可逆，岭回归的解为
 \[
 w = (2\lambda mI + A)^{-1}b.
 \]
-下面我们将正式展示正则化是如何使算法趋于稳定并防止过拟合的。
 
-接下来所进行的分析将得出如下结论：
+下面我们将正式展示正则化是如何使算法趋于稳定并防止过拟合的。接下来所进行的分析将得出如下结论：
 
-定理 设$D$为一个分布，$S = \{z_1, z_2, \cdots, z_m\}$为一组独立同分布的样本序列，且$z'$为另一独立同分布，则对于任何学习算法$A$：
+\begin{theorem}
+设$D$为一个分布，$S = \{z_1, z_2, \cdots, z_m\}$为一组独立同分布的样本序列，且$z'$为另一独立同分布，则对于任何学习算法$A$：
 \[
 \mathbb{E}_{S \sim D^m} [L_D(A(S)) - L_S(A(S))] = \mathbb{E}_{S \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)].
 \]
-证明：由于$S$和$z'$均从$D$中独立同分布抽取，因此对于每一个$i$有
+\end{theorem}
+
+\begin{proof}
+由于$S$和$z'$均从$D$中独立同分布抽取，因此对于每一个$i$有
 \[
 \mathbb{E}_S[\ell(A(S), z')] = \mathbb{E}_{S^{(i)}}[\ell(A(S^{(i)}), z_i)].
 \]
@@ -94,46 +64,35 @@ w = (2\lambda mI + A)^{-1}b.
 \mathbb{E}_S[L_S(A(S))] = \mathbb{E}_{S^{(i)}}[\ell(A(S^{(i)}), z_i)].
 \]
 得证。
+\end{proof}
 
-注：上述定理告诉我们，需要多少个样本才能确保学习算法得到的预测器的泛化误差的期望值被该假设类的逼近误差加上$\varepsilon$所控制。
-
-在通常的不可知PAC可学习的定义中，我们要求学习算法得到的预测器的泛化误差在以至少$1-\delta$的概率下被该假设类的逼近误差加上$\varepsilon$所控制。
+\begin{remark}
+上述定理告诉我们，需要多少个样本才能确保学习算法得到的预测器的泛化误差的期望值被该假设类的逼近误差加上$\varepsilon$所控制。在通常的不可知PAC可学习的定义中，我们要求学习算法得到的预测器的泛化误差在以至少$1-\delta$的概率下被该假设类的逼近误差加上$\varepsilon$所控制。
+\end{remark}
 
 \section{稳定的规则不会过拟合}
 
-如果学习算法输入量的微小变化不会显著改变算法的输出结果，则称一个学习算法是稳定的。
+如果学习算法输入量的微小变化不会显著改变算法的输出结果，则称一个学习算法是稳定的。当然，对于"输入量的微小变化"以及"不会显著改变输出结果"的含义，可以有多种不同的定义方式。在这部分，我们定义一种特定的稳定性概念，并证明根据这一定义，稳定的学习规则不会出现过拟合现象。
 
-当然，对于“输入量的微小变化”以及“不会显著改变输出结果”的含义，可以有多种不同的定义方式。
+设$A$为一种学习算法，$S = \{z_1, z_2, \cdots, z_m\}$为包含$m$个样本的训练集，$A(S)$表示学习算法$A$的输出结果。若算法$A$存在过拟合现象，则其输出结果的真正风险$L_D(A(S))$与其输出结果的经验风险$L_S(A(S))$之间的差异会较大。我们始终关注的是此量的期望值（相对于$S$的选取），即$\mathbb{E}_S[L_D(A(S)) - L_S(A(S))]$。
 
-在这部分，我们定义一种特定的稳定性概念，并证明根据这一定义，稳定的学习规则不会出现过拟合现象。
-
-设$A$为一种学习算法，$S = \{z_1, z_2, \cdots, z_m\}$为包含$m$个样本的训练集，$A(S)$表示学习算法$A$的输出结果。
-
-若算法$A$存在过拟合现象，则其输出结果的真正风险$L_D(A(S))$与其输出结果的经验风险$L_S(A(S))$之间的差异会较大。
-
-我们始终关注的是此量的期望值(相对于$S$的选取)，即$\mathbb{E}_S[L_D(A(S)) - L_S(A(S))]$。
-
-给定训练集$S$以及一个额外的样本$z'$，令$S^{(i)}$是由将$S$中第$i$个样本替换为$z'$得到的训练集，即$S^{(i)} = \{z_1, z_2, \cdots, z_{i-1}, z', z_{i+1}, \cdots, z_m\}$。
-
-在我们的稳定性定义中，“输入的小幅变化”意味着我们将$S^{(i)}$而非$S$作为$A$的输入。也就是说，我们仅替换一个训练样本。
-
-我们通过比较假设$A(S)$对$z_i$的损失与假设$A(S^{(i)})$对$z_i$的损失来衡量这种输入的小幅变化对$A$输出造成的影响。
+给定训练集$S$以及一个额外的样本$z'$，令$S^{(i)}$是由将$S$中第$i$个样本替换为$z'$得到的训练集，即$S^{(i)} = \{z_1, z_2, \cdots, z_{i-1}, z', z_{i+1}, \cdots, z_m\}$。在我们的稳定性定义中，"输入的小幅变化"意味着我们将$S^{(i)}$而非$S$作为$A$的输入。也就是说，我们仅替换一个训练样本。我们通过比较假设$A(S)$对$z_i$的损失与假设$A(S^{(i)})$对$z_i$的损失来衡量这种输入的小幅变化对$A$输出造成的影响。
 
 一个好的学习算法应满足条件
 \[
 \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \geq 0
 \]
-因为在前一项中，学习算法并未观测到样本$z_i$，而在后一项中$z_i$确实被观测到了。
+因为在前一项中，学习算法并未观测到样本$z_i$，而在后一项中$z_i$确实被观测到了。如果两者的差异非常大，我们便怀疑该学习算法可能出现了过拟合的情况。（因为如果学习算法在训练集中观察到某个样本，它会显著改变对该样本的预测）
 
-如果两者的差异非常大，我们便怀疑该学习算法可能出现了过拟合的情况。
-
-(因为如果学习算法在训练集中观察到某个样本，它会显著改变对该样本的预测)
-
-定理 设$D$为一个分布，$S = \{z_1, z_2, \cdots, z_m\}$为一组独立同分布的样本序列，且$z'$为另一独立同分布，则对于任何学习算法$A$：
+\begin{theorem}
+设$D$为一个分布，$S = \{z_1, z_2, \cdots, z_m\}$为一组独立同分布的样本序列，且$z'$为另一独立同分布，则对于任何学习算法$A$：
 \[
 \mathbb{E}_{S \sim D^m} [L_D(A(S)) - L_S(A(S))] = \mathbb{E}_{S \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)].
 \]
-证明：由于$S$和$z'$均从$D$中独立同分布抽取，因此对于每一个$i$有
+\end{theorem}
+
+\begin{proof}
+由于$S$和$z'$均从$D$中独立同分布抽取，因此对于每一个$i$有
 \[
 \mathbb{E}_{S \sim D^m} [\ell(A(S), z')] = \mathbb{E}_{S^{(i)} \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i)].
 \]
@@ -141,61 +100,53 @@ w = (2\lambda mI + A)^{-1}b.
 \mathbb{E}_{S \sim D^m} [L_S(A(S))] = \mathbb{E}_{S^{(i)} \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i)].
 \]
 得证。
+\end{proof}
 
-上述定理和定义告诉我们，一个学习算法不会过拟合当且仅当其单样本替换平均稳定。
-
-当然，一个不会过拟合的学习算法并不一定就是优秀的学习算法(例如，算法$A$总是输出相同的假设)。
-
-一个实用的学习算法应当能够找到这样的预测器：
-
-一方面符合训练集(即具有较低的经验风险)，另一方面又不过拟合。
-
-
-或者，一方面需符合训练集，另一方面又要保持单样本替换平均稳定。正如我们将看到的，RLM规则中的参数 $\lambda$ 在适应训练集与保持稳定之间达到某种平衡。
+上述定理和定义告诉我们，一个学习算法不会过拟合当且仅当其单样本替换平均稳定。当然，一个不会过拟合的学习算法并不一定就是优秀的学习算法（例如，算法$A$总是输出相同的假设）。一个实用的学习算法应当能够找到这样的预测器：一方面符合训练集（即具有较低的经验风险），另一方面又不过拟合。或者，一方面需符合训练集，另一方面又要保持单样本替换平均稳定。正如我们将看到的，RLM规则中的参数$\lambda$在适应训练集与保持稳定之间达到某种平衡。
 
 \section{Tikhonov正则化作为稳定器}
 
-单样本替换平均稳定的学习规则不会出现过拟合现象。我们将证明采用RLM规则结合Tikhonov正则化($\lambda\|w\|^2$)可带来一种稳定的学习算法。
+单样本替换平均稳定的学习规则不会出现过拟合现象。我们将证明采用RLM规则结合Tikhonov正则化（$\lambda\|w\|^2$）可带来一种稳定的学习算法。设损失函数是凸函数，且其要么满足Lipschitz条件，要么具有光滑性。
 
-设损失函数是凸函数，且其要么满足Lipschitz条件，要么具有光滑性。
-
-定义(强凸函数) 若对于所有$w, u$和$\alpha \in (0,1)$有
+\begin{definition}[强凸函数]
+若对于所有$w, u$和$\alpha \in (0,1)$有
 \[
 f(\alpha w + (1-\alpha)u) \leq \alpha f(w) + (1-\alpha)f(u) - \frac{\lambda}{2}\alpha(1-\alpha)\|w-u\|^2.
 \]
 则称函数$f$为$\lambda$-强凸函数。
+\end{definition}
 
-定理 (1) 函数$f(w) = 2\lambda\|w\|^2$是$2\lambda$-强凸函数。
-(2) 如果$f$是$\lambda$-强凸函数且$g$是凸函数，则$f+g$也是$\lambda$-强凸函数。
-(3) 如果$f$是$\lambda$-强凸函数且$u$是$f$的一个极小值点，则对于任意$w$，有
-\[
-f(w) - f(u) \geq \frac{\lambda}{2}\|w-u\|^2
-\]
-证明：(1)、(2)可直接由定义得证。
-为了证明(3)，我们对强凸性定义中的不等式两边同除以$\alpha$，并重新排列各项可得：
+\begin{theorem}
+\begin{enumerate}
+    \item 函数$f(w) = 2\lambda\|w\|^2$是$2\lambda$-强凸函数。
+    \item 如果$f$是$\lambda$-强凸函数且$g$是凸函数，则$f+g$也是$\lambda$-强凸函数。
+    \item 如果$f$是$\lambda$-强凸函数且$u$是$f$的一个极小值点，则对于任意$w$，有
+    \[
+    f(w) - f(u) \geq \frac{\lambda}{2}\|w-u\|^2
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)、(2)可直接由定义得证。为了证明(3)，我们对强凸性定义中的不等式两边同除以$\alpha$，并重新排列各项可得：
 \[
 \frac{f(u+\alpha(w-u)) - f(u)}{\alpha} \leq f(w) - f(u) - \frac{\lambda}{2}(1-\alpha)\|w-u\|^2.
 \]
-取极限$\alpha \to 0$，可得右侧表达式趋向于$f(w) - f(u) - \frac{\lambda}{2}\|w-u\|^2$。
-另一方面，左侧表达式则成为函数$g(\alpha) = f(u+\alpha(w-u))$在$\alpha=0$处的导数。
-由于$u$是$f$的极小值点，由此可得$\alpha=0$是$g$的极小值点，因此上述左侧表达式在$\alpha \to 0$时，其极限为零，得证。
+取极限$\alpha \to 0$，可得右侧表达式趋向于$f(w) - f(u) - \frac{\lambda}{2}\|w-u\|^2$。另一方面，左侧表达式则成为函数$g(\alpha) = f(u+\alpha(w-u))$在$\alpha=0$处的导数。由于$u$是$f$的极小值点，由此可得$\alpha=0$是$g$的极小值点，因此上述左侧表达式在$\alpha \to 0$时，其极限为零，得证。
+\end{proof}
 
-显然，每个凸函数都是$0$-强凸函数。强凸性的示意图如下图所示
+显然，每个凸函数都是$0$-强凸函数。强凸性的示意图如下图所示（此处应有图：显示强凸函数下界）。
 
-(此处应有图：显示强凸函数下界)
+\begin{theorem}
+函数$f(w) = \lambda\|w\|^2$是$2\lambda$-强凸函数。
+\end{theorem}
 
-定理 函数$f(w) = \lambda\|w\|^2$是$2\lambda$-强凸函数。
-
-下面证明RLM是稳定的。
-设$S = \{z_1, z_2, \cdots, z_m\}$为一个训练集，$z'$是一个额外的样本，$S^{(i)} = \{z_1, \cdots, z_{i-1}, z', z_{i+1}, \cdots, z_m\}$。
-$A$为RLM规则，即 $A(S) = \mathop{\text{argmin}}_{w} (L_S(w) + \lambda\|w\|^2)$。
-记 $f_S(w) = L_S(w) + \lambda\|w\|^2$，则$f_S$是$(2\lambda)$-强凸函数。
-故对于任意$v$，有
+下面证明RLM是稳定的。设$S = \{z_1, z_2, \cdots, z_m\}$为一个训练集，$z'$是一个额外的样本，$S^{(i)} = \{z_1, \cdots, z_{i-1}, z', z_{i+1}, \cdots, z_m\}$。$A$为RLM规则，即$A(S) = \mathop{\text{argmin}}_{w} (L_S(w) + \lambda\|w\|^2)$。记$f_S(w) = L_S(w) + \lambda\|w\|^2$，则$f_S$是$(2\lambda)$-强凸函数。故对于任意$v$，有
 \[
 f_S(v) - f_S(A(S)) \geq \lambda\|v - A(S)\|^2.
 \]
-另一方面，对于任意的$v$和$u$，以及所有$i$，
-有
+
+另一方面，对于任意的$v$和$u$，以及所有$i$，有
 \begin{align*}
 f_S(v) - f_S(u) &= L_S(v) + \lambda\|v\|^2 - (L_S(u) + \lambda\|u\|^2) \\
 &= L_{S^{(i)}}(v) + \lambda\|v\|^2 - (L_{S^{(i)}}(u) + \lambda\|u\|^2) \\
@@ -207,25 +158,20 @@ f_S(v) - f_S(u) &= L_S(v) + \lambda\|v\|^2 - (L_S(u) + \lambda\|u\|^2) \\
 f_S(A(S^{(i)})) - f_S(A(S)) \leq \frac{\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)}{m} + \frac{\ell(A(S), z') - \ell(A(S^{(i)}), z')}{m}.
 \]
 
-与 $f_S(v) - f_S(A(S)) \geq \lambda\|v - A(S)\|^2$ 结合，可得
+与$f_S(v) - f_S(A(S)) \geq \lambda\|v - A(S)\|^2$结合，可得
 \[
 \lambda\|A(S^{(i)}) - A(S)\|^2 \leq \frac{\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)}{m} + \frac{\ell(A(S), z') - \ell(A(S^{(i)}), z')}{m}.
 \]
 
 接下来将继续分析Lipschitz损失函数和光滑损失函数的稳定性。对于这两类损失函数，我们将证明RLM是稳定的，因此不会过拟合。
 
-一、Lipschitz损失
+\subsection{Lipschitz损失}
 
 如果损失函数$\ell(\cdot, z_i)$是$\rho$-Lipschitz函数，则根据Lipschitz性的定义，有
 \[
-\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \rho \|A(S^{(i)}) - A(S)\|
+\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \rho \|A(S^{(i)}) - A(S)\|.
 \]
 
-
-如果损失函数$\ell(\cdot, z_i)$是$\rho$-Lipschitz函数，则根据Lipschitz性的定义，有
-\[
-\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \rho \|A(S^{(i)}) - A(S)\|
-\]
 将其代入可得
 \[
 \lambda \|A(S^{(i)}) - A(S)\|^2 \leq \frac{2\rho \|A(S^{(i)}) - A(S)\|}{m},
@@ -234,47 +180,52 @@ f_S(A(S^{(i)})) - f_S(A(S)) \leq \frac{\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)}{
 \[
 \|A(S^{(i)}) - A(S)\| \leq \frac{2\rho}{\lambda m}.
 \]
-将上述不等式代入
-\[
-\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \rho \|A(S^{(i)}) - A(S)\|
-\]
-可得
+
+将上述不等式代入$\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \rho \|A(S^{(i)}) - A(S)\|$可得
 \[
 \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \frac{2\rho^2}{\lambda m}.
 \]
+
 由于该结论对任意$S, z', i$成立，故可得：
 
-\noindent\textbf{定理} 设损失函数为凸函数且满足$\rho$-Lipschitz性质，则带有正则化项$\lambda\|w\|^2$的RLM规则是速率为$\frac{2\rho^2}{\lambda m}$单样本替换平均稳定的，即有
+\begin{theorem}
+设损失函数为凸函数且满足$\rho$-Lipschitz性质，则带有正则化项$\lambda\|w\|^2$的RLM规则是速率为$\frac{2\rho^2}{\lambda m}$单样本替换平均稳定的，即有
 \[
 \mathbb{E}_{S \sim D^m} \left[ L_D(A(S)) - L_S(A(S)) \right] \leq \frac{2\rho^2}{\lambda m}.
 \]
+\end{theorem}
 
+\subsection{光滑损失}
 
 如果损失函数是$\beta$-光滑且非负函数，则它也是自有界函数：$\|\nabla f(\boldsymbol{w})\|^2 \leq 2\beta f(\boldsymbol{w})$。
 
 设$\lambda \geq \frac{2\beta}{m}$，即$\beta \leq \frac{\lambda m}{2}$，由光滑性有
 \[
-\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \langle 
-abla \ell(A(S), z_i), A(S^{(i)}) - A(S) \rangle + \frac{\beta}{2} \|A(S^{(i)}) - A(S)\|^2.
+\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \leq \langle \nabla \ell(A(S), z_i), A(S^{(i)}) - A(S) \rangle + \frac{\beta}{2} \|A(S^{(i)}) - A(S)\|^2.
 \]
+
 利用Cauchy-Schwartz不等式和上述两个不等式可得：
 \begin{align*}
 \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) &\leq \|\nabla \ell(A(S), z_i)\| \|A(S^{(i)}) - A(S)\| + \frac{\beta}{2} \|A(S^{(i)}) - A(S)\|^2 \\
 &\leq \sqrt{2\beta \ell(A(S), z_i)} \|A(S^{(i)}) - A(S)\| + \frac{\beta}{2} \|A(S^{(i)}) - A(S)\|^2.
 \end{align*}
+
 同理可得：
 \begin{align*}
 \ell(A(S), z') - \ell(A(S^{(i)}), z') &\leq \sqrt{2\beta \ell(A(S^{(i)}), z')} \|A(S^{(i)}) - A(S)\| + \frac{\beta}{2} \|A(S^{(i)}) - A(S)\|^2.
 \end{align*}
+
 将上述两个不等式代入并重新排列各项可得：
 \[
 \|A(S^{(i)}) - A(S)\| \leq \frac{\sqrt{2\beta}}{\lambda m - \beta} \left( \sqrt{\ell(A(S), z_i)} + \sqrt{\ell(A(S^{(i)}), z')} \right).
 \]
+
 由$\beta \leq \lambda m / 2$有
 \[
 \|A(S^{(i)}) - A(S)\| \leq \frac{8\beta}{\lambda m} \left( \sqrt{\ell(A(S), z_i)} + \sqrt{\ell(A(S^{(i)}), z')} \right).
 \]
-从而有(使用$\beta \leq \lambda m / 2$, $(a+b)^2 \leq 3(a^2+b^2)$)
+
+从而有（使用$\beta \leq \lambda m / 2$，$(a+b)^2 \leq 3(a^2+b^2)$）
 \begin{align*}
 \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) &\leq \sqrt{2\beta \ell(A(S), z_i)} \|A(S^{(i)}) - A(S)\| + \frac{\beta}{2} \|A(S^{(i)}) - A(S)\|^2 \\
 &\leq \left( \frac{4\beta}{\lambda m} + \frac{8\beta^2}{(\lambda m)^2} \right) \left( \sqrt{\ell(A(S), z_i)} + \sqrt{\ell(A(S^{(i)}), z')} \right)^2 \\
@@ -287,10 +238,13 @@ abla \ell(A(S), z_i), A(S^{(i)}) - A(S) \rangle + \frac{\beta}{2} \|A(S^{(i)}) -
 \]
 可得如下结果：
 
-\noindent\textbf{定理} 设损失函数是$\beta$-光滑且非负函数，则使用正则化项$\lambda\|\boldsymbol{w}\|^2$的RLM规则(其中$\lambda \geq \frac{2\beta}{m}$)，满足
+\begin{theorem}
+设损失函数是$\beta$-光滑且非负函数，则使用正则化项$\lambda\|\boldsymbol{w}\|^2$的RLM规则（其中$\lambda \geq \frac{2\beta}{m}$），满足
 \[
 \mathbb{E} \left[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \right] \leq \frac{48\beta}{\lambda m} \mathbb{E}[L_S(A(S))].
 \]
+\end{theorem}
+
 注意到，如果对于所有$z$有$\ell(\boldsymbol{0}, z) \leq C, C > 0$，则对每个$S$，有
 \[
 L_S(A(S)) \leq L_S(A(S)) + \lambda\|A(S)\|^2 \leq L_S(\boldsymbol{0}) + \lambda\|\boldsymbol{0}\|^2 = L_S(\boldsymbol{0}) \leq C.
@@ -299,23 +253,16 @@ L_S(A(S)) \leq L_S(A(S)) + \lambda\|A(S)\|^2 \leq L_S(\boldsymbol{0}) + \lambda\
 \[
 \mathbb{E} \left[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \right] \leq \frac{48\beta C}{\lambda m}.
 \]
+
 我们可以将学习算法的真实风险的期望重写为：
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] = \mathbb{E}_S[L_S(A(S))] + \mathbb{E}_S[L_{\mathcal{D}}(A(S)) - L_S(A(S))].
 \]
-第一项反映了$A(S)$在训练集上的拟合程度，而第二项则反映了$A(S)$的真实风险与经验风险之间的差异。
+第一项反映了$A(S)$在训练集上的拟合程度，而第二项则反映了$A(S)$的真实风险与经验风险之间的差异。正如我们在前述定理中所展示的那样，第二个项等价于$A$的稳定性。由于我们的目标是使算法的风险最小化，因此我们需要确保这两个项的和保持在较低水平。
 
-正如我们在前述定理中所展示的那样，第二个项等价于$A$的稳定性。
+前面我们已经给出了稳定性项的上界。一方面，随着正则化参数$\lambda$的增大，稳定性项会逐渐减小。另一方面，经验风险则随着$\lambda$的增大而增加。因此，我们面临着一个适配与过拟合之间的权衡。这种权衡与之前讨论的偏差-复杂度权衡非常相似。
 
-由于我们的目标是使算法的风险最小化，因此我们需要确保这两个项的和保持在较低水平。
-
-前面我们已经给出了稳定性项的上界。一方面，随着正则化参数$\lambda$的增大，稳定性项会逐渐减小。另一方面，经验风险则随着$\lambda$的增大而增加。
-
-因此，我们面临着一个适配与过拟合之间的权衡。这种权衡与之前讨论的偏差-复杂度权衡非常相似。
-
-我们现在推导RLM规则的经验风险项的上界。
-
-RLM规则定义为
+我们现在推导RLM规则的经验风险项的上界。RLM规则定义为
 \[
 A(S) = \mathop{\text{argmin}}_{\boldsymbol{w}} \left( L_S(\boldsymbol{w}) + \lambda\|\boldsymbol{w}\|^2 \right)
 \]
@@ -323,32 +270,29 @@ A(S) = \mathop{\text{argmin}}_{\boldsymbol{w}} \left( L_S(\boldsymbol{w}) + \lam
 \[
 L_S(A(S)) \leq L_S(A(S)) + \lambda\|A(S)\|^2 \leq L_S(\boldsymbol{w}^*) + \lambda\|\boldsymbol{w}^*\|^2.
 \]
-两边关于$S$取期望，并注意到 $\mathbb{E}_S[L_S(A(S))] = L_{\mathcal{D}}(\boldsymbol{w}^*)$，则有
+两边关于$S$取期望，并注意到$\mathbb{E}_S[L_S(A(S))] = L_{\mathcal{D}}(\boldsymbol{w}^*)$，则有
 \[
 \mathbb{E}_S[L_S(A(S))] \leq L_{\mathcal{D}}(\boldsymbol{w}^*) + \lambda\|\boldsymbol{w}^*\|^2.
 \]
+
 代入可得
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq L_{\mathcal{D}}(\boldsymbol{w}^*) + \lambda\|\boldsymbol{w}^*\|^2 + \mathbb{E}_S[L_{\mathcal{D}}(A(S)) - L_S(A(S))].
 \]
+
 结合上述内容与前述定理可得如下结论：
 
-\noindent\textbf{定理} 设损失函数是凸函数且满足$\rho$-Lipschitz性质，则具有正则化项$\lambda\|\boldsymbol{w}\|^2$的RLM规则满足
+\begin{theorem}[预言不等式]
+设损失函数是凸函数且满足$\rho$-Lipschitz性质，则具有正则化项$\lambda\|\boldsymbol{w}\|^2$的RLM规则满足
 \[
 \forall \boldsymbol{w}^*, \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq L_{\mathcal{D}}(\boldsymbol{w}^*) + \lambda\|\boldsymbol{w}^*\|^2 + \frac{2\rho^2}{\lambda m}.
 \]
-这个不等式通常被称为“预言不等式”。
+\end{theorem}
 
-如果我们将$\boldsymbol{w}^*$视为一个风险较低的假设，那么这个不等式会告诉我们需要多少样本才能使$A(S)$表现得几乎与$\boldsymbol{w}^*$一样优秀(在已知$\boldsymbol{w}^*$范数的前提下)。
+这个不等式通常被称为"预言不等式"。如果我们将$\boldsymbol{w}^*$视为一个风险较低的假设，那么这个不等式会告诉我们需要多少样本才能使$A(S)$表现得几乎与$\boldsymbol{w}^*$一样优秀（在已知$\boldsymbol{w}^*$范数的前提下）。然而，在实际应用中我们通常并不知晓$\boldsymbol{w}^*$的范数。因此，我们通常会基于验证集来调整$\lambda$的值。我们还可以从定理中推导出一个适用于凸Lipschitz有界学习问题的类似PAC可学习的结果。
 
-然而，在实际应用中我们通常并不知晓$\boldsymbol{w}^*$的范数。
-
-因此，我们通常会基于验证集来调整$\lambda$的值。
-
-我们还可以从定理中推导出一个适用于凸Lipschitz有界学习问题的类似PAC可学习的结果。
-
-
-定理 设$(\mathcal{H}, Z, \ell)$为一个具有参数$\rho$、$B$的凸Lipschitz有界学习问题，对于任意训练集规模$m$，令$\lambda = \sqrt{\frac{2\rho^2}{B^2 m}}$，则带有正则化项$\lambda\|w\|^2$的RLM规则将满足：
+\begin{theorem}
+设$(\mathcal{H}, Z, \ell)$为一个具有参数$\rho$、$B$的凸Lipschitz有界学习问题，对于任意训练集规模$m$，令$\lambda = \sqrt{\frac{2\rho^2}{B^2 m}}$，则带有正则化项$\lambda\|w\|^2$的RLM规则将满足：
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq \min_{w \in \mathcal{H}} L_{\mathcal{D}}(w) + \rho B \sqrt{\frac{8}{m}}.
 \]
@@ -356,8 +300,10 @@ L_S(A(S)) \leq L_S(A(S)) + \lambda\|A(S)\|^2 \leq L_S(\boldsymbol{w}^*) + \lambd
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq \min_{w \in \mathcal{H}} L_{\mathcal{D}}(w) + \varepsilon.
 \]
+\end{theorem}
 
-定理 设$(\mathcal{H}, Z, \ell)$为一个具有参数$\rho$、$B$的凸Lipschitz有界学习问题，对于任意训练集规模$m$，令$\lambda = \sqrt{\frac{2\rho^2}{B^2 m}}$，则带有正则化项$\lambda\|w\|^2$的RLM规则将满足：
+\begin{theorem}
+设$(\mathcal{H}, Z, \ell)$为一个具有参数$\rho$、$B$的凸Lipschitz有界学习问题，对于任意训练集规模$m$，令$\lambda = \sqrt{\frac{2\rho^2}{B^2 m}}$，则带有正则化项$\lambda\|w\|^2$的RLM规则将满足：
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq \min_{w \in \mathcal{H}} L_{\mathcal{D}}(w) + \rho B \sqrt{\frac{8}{m}}.
 \]
@@ -365,20 +311,24 @@ L_S(A(S)) \leq L_S(A(S)) + \lambda\|A(S)\|^2 \leq L_S(\boldsymbol{w}^*) + \lambd
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq \min_{w \in \mathcal{H}} L_{\mathcal{D}}(w) + \varepsilon.
 \]
+\end{theorem}
 
 如果损失函数是光滑且非负函数，那么我们可以得到如下结果：
 
-定理 设损失函数是凸、$\beta$-光滑且非负函数，则对于所有$w^*$，当$\lambda \geq \frac{2\beta}{m}$时，具有正则化项$\lambda\|w\|^2$的RLM规则满足：
+\begin{theorem}
+设损失函数是凸、$\beta$-光滑且非负函数，则对于所有$w^*$，当$\lambda \geq \frac{2\beta}{m}$时，具有正则化项$\lambda\|w\|^2$的RLM规则满足：
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq \left(1 + \frac{48\beta}{\lambda m}\right) \mathbb{E}_S[L_S(A(S))] \leq \left(1 + \frac{48\beta}{\lambda m}\right) \left(L_{\mathcal{D}}(w^*) + \lambda\|w^*\|^2\right).
 \]
-例如，如果我们选择$\lambda = \frac{48\beta}{m}$，那么从上述不等式中可以得出，$A(S)$真实风险的期望至多为$A(S)$经验风险的期望的2倍。
+\end{theorem}
 
-此外，对于此处的$\lambda$值，$A(S)$经验风险的期望至多为$L_{\mathcal{D}}(w^*) + \frac{48\beta}{m}\|w^*\|^2$。
+例如，如果我们选择$\lambda = \frac{48\beta}{m}$，那么从上述不等式中可以得出，$A(S)$真实风险的期望至多为$A(S)$经验风险的期望的2倍。此外，对于此处的$\lambda$值，$A(S)$经验风险的期望至多为$L_{\mathcal{D}}(w^*) + \frac{48\beta}{m}\|w^*\|^2$。
 
 我们还可以基于前述定理推导出凸光滑有界学习问题的可学习性。
 
-定理 设$(\mathcal{H}, Z, \ell)$是一个具有参数$\beta$、$B$的凸光滑有界学习问题，对于所有$z \in Z$，$\ell(0, z) \leq 1$，对于任意$\varepsilon \in (0,1)$，令$m \geq \frac{150\beta B^2}{\varepsilon^2}, \lambda = \frac{\varepsilon}{3B^2}$，则对于任意分布$D$，均有
+\begin{theorem}
+设$(\mathcal{H}, Z, \ell)$是一个具有参数$\beta$、$B$的凸光滑有界学习问题，对于所有$z \in Z$，$\ell(0, z) \leq 1$，对于任意$\varepsilon \in (0,1)$，令$m \geq \frac{150\beta B^2}{\varepsilon^2}, \lambda = \frac{\varepsilon}{3B^2}$，则对于任意分布$D$，均有
 \[
 \mathbb{E}_S[L_{\mathcal{D}}(A(S))] \leq \min_{w \in \mathcal{H}} L_{\mathcal{D}}(w) + \varepsilon.
 \]
+\end{theorem}
