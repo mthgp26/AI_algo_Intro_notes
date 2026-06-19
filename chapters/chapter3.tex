@@ -2,138 +2,135 @@
 
 \section{一致收敛足以保证可学习性}
 
-% 第1张图内容：PAC模型概述
 PAC模型是我们讨论过的首个学习模型。在可实现性假设下，任何有限假设类均是PAC可学习的。我们将开发一种通用工具（一致收敛），并将其应用于证明：只要广义损失函数有界，在有广义损失函数的不可知PAC模型中，任何有限假设类都是可学习的。
 
-% 第2张图内容：ERM学习范式
-给定一个假设类$\mathcal{H}$，ERM学习范式的工作原理如下：在接收到训练样本集$S$后，学习器会评估$\mathcal{H}$中每个假设$h$在给定样本上的风险（或误差），并输出一个使这种经验风险最小化的成员。期望的是：对于$S$而言使经验风险最小化的$h$同样也是针对真实数据概率分布的风险最小化者（或风险接近最小值）。
+给定一个假设类$\mathcal{H}$，ERM学习范式的工作原理如下：在接收到训练样本集$S$后，学习器会评估$\mathcal{H}$中每个假设$h$在给定样本上的风险（或误差），并输出一个使这种经验风险最小化的成员。期望的是：对于$S$而言使经验风险最小化的$h$同样也是针对真实数据概率分布的风险最小化者（或风险接近最小值）。为此，只需确保$\mathcal{H}$中所有成员的经验风险均能较好地近似其真实风险即可。换言之，我们需要在所有假设类中的所有假设下，经验风险均接近于真实风险，正如以下表述所正式阐述的那样。
 
-% 第3张图内容：一致收敛的思想
-为此，只需确保$\mathcal{H}$中所有成员的经验风险均能较好地近似其真实风险即可。换言之，我们需要在所有假设类中的所有假设下，经验风险均接近于真实风险，正如以下表述所正式阐述的那样。
-
-% 第4张图内容：ε-代表性样本集定义
-定义（$\epsilon$-代表性样本集）训练集$S$被称为$\epsilon$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），如果
+\begin{definition}[$\epsilon$-代表性样本集]
+训练集$S$被称为$\epsilon$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），如果
 \[
-\forall h\in\mathcal{H},\,\, \left|L_{S}(h)-L_{\mathcal{D}}(h)\right|\leq\epsilon.
+\forall h \in \mathcal{H},\,\, \left|L_S(h) - L_{\mathcal{D}}(h)\right| \leq \epsilon.
 \]
+\end{definition}
 
-% 第5张图内容：ERM学习规则的保证
-当样本训练集是$\frac{\epsilon}{2}$-代表性样本集时，ERM学习规则保证返回一个好的假设。定理：假设训练集$S$为$\frac{\epsilon}{2}$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），那么，$\text{ERM}_{\mathcal{H}}(S)$的任何输出，即任何$h_{S}\in\arg\min_{h\in\mathcal{H}}L_{S}(h)$，均满足：
+当样本训练集是$\frac{\epsilon}{2}$-代表性样本集时，ERM学习规则保证返回一个好的假设。
+
+\begin{theorem}
+假设训练集$S$为$\frac{\epsilon}{2}$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），那么，$\text{ERM}_{\mathcal{H}}(S)$的任何输出，即任何$h_S \in \arg\min_{h \in \mathcal{H}} L_S(h)$，均满足：
 \[
-L_{\mathcal{D}}(h_{S})\leq\min_{h\in\mathcal{H}}L_{\mathcal{D}}(h)+\epsilon.
+L_{\mathcal{D}}(h_S) \leq \min_{h \in \mathcal{H}} L_{\mathcal{D}}(h) + \epsilon.
 \]
+\end{theorem}
 
-% 第6张图内容：定理证明
-证明：对于每一个$h\in\mathcal{H}$，
+\begin{proof}
+对于每一个$h \in \mathcal{H}$，
 \[
-L_{\mathcal{D}}(h_{S})\leq L_{S}(h_{S})+\frac{\epsilon}{2}\leq L_{S}(h)+\frac{\epsilon}{2}\leq L_{\mathcal{D}}(h)+\frac{\epsilon}{2}+\frac{\epsilon}{2}=L_{\mathcal{D}}(h)+\epsilon,
+L_{\mathcal{D}}(h_S) \leq L_S(h_S) + \frac{\epsilon}{2} \leq L_S(h) + \frac{\epsilon}{2} \leq L_{\mathcal{D}}(h) + \frac{\epsilon}{2} + \frac{\epsilon}{2} = L_{\mathcal{D}}(h) + \epsilon,
 \]
-其中第一个和第三个不等式是由于假设$S$是$\frac{\epsilon}{2}$-代表性样本集所导致的，而第二个不等式成立是因为$h_{S}$是一个ERM预测器。上述定理表明，为确保ERM规则成为一种不可知PAC学习器，只需证明在随机选取训练集时，其以至少$1-\delta$的概率成立该训练集为$\epsilon$-代表性训练集。一致收敛条件对这一要求进行了正式表述。
+其中第一个和第三个不等式是由于假设$S$是$\frac{\epsilon}{2}$-代表性样本集所导致的，而第二个不等式成立是因为$h_S$是一个ERM预测器。
+\end{proof}
 
-% 第7张图内容：一致收敛性定义
-定义（一致收敛性）称假设类$\mathcal{H}$具有一致收敛性（相对于定义域$Z$和损失函数$\ell$），如果存在一个函数$m_{\mathcal{H}}^{UC}:(0,1)^{2}\to \mathbb{N}$，使得对于任意$\varepsilon\in(0,1)$和$\delta\in(0,1)$以及对于$Z$上的任意概率分布$\mathcal{D}$，若$S$是根据$\mathcal{D}$独立同分布抽取的$m\geq m_{\mathcal{H}}^{UC}(\varepsilon,\delta)$个样本，则至少以$1-\delta$的概率成立$S$是$\varepsilon$-代表性样本集。
+上述定理表明，为确保ERM规则成为一种不可知PAC学习器，只需证明在随机选取训练集时，其以至少$1-\delta$的概率成立该训练集为$\epsilon$-代表性训练集。一致收敛条件对这一要求进行了正式表述。
 
-% 第8张图内容：样本复杂度解释
-与PAC学习中样本复杂度的定义类似，函数$m_{\mathcal{H}}^{UC}$衡量的是获取一致收敛特性所需的（最小）样本复杂度，即我们需要多少个样本才能确保样本在至少$1-\delta$的概率下$S$为$\varepsilon$-代表性样本集。此处的"一致"指的是具有一个固定样本量，该样本量适用于$\mathcal{H}$中的所有成员，并且在定义域上的所有可能概率分布下均有效。以下推论直接来自前述定理和一致收敛的定义。
+\begin{definition}[一致收敛性]
+称假设类$\mathcal{H}$具有一致收敛性（相对于定义域$Z$和损失函数$\ell$），如果存在一个函数$m_{\mathcal{H}}^{UC}: (0,1)^2 \to \mathbb{N}$，使得对于任意$\varepsilon \in (0,1)$和$\delta \in (0,1)$以及对于$Z$上的任意概率分布$\mathcal{D}$，若$S$是根据$\mathcal{D}$独立同分布抽取的$m \geq m_{\mathcal{H}}^{UC}(\varepsilon,\delta)$个样本，则至少以$1-\delta$的概率成立$S$是$\varepsilon$-代表性样本集。
+\end{definition}
 
-% 第1张图内容：ε-代表性样本集定义
-定义（ε-代表性样本集）训练集S被称为ε-代表性样本集（相对于定义域Z、假设类H、损失函数l和分布D），如果
+与PAC学习中样本复杂度的定义类似，函数$m_{\mathcal{H}}^{UC}$衡量的是获取一致收敛特性所需的（最小）样本复杂度，即我们需要多少个样本才能确保样本在至少$1-\delta$的概率下$S$为$\varepsilon$-代表性样本集。此处的"一致"指的是具有一个固定样本量，该样本量适用于$\mathcal{H}$中的所有成员，并且在定义域上的所有可能概率分布下均有效。
+
+\begin{definition}[$\epsilon$-代表性样本集]
+训练集$S$被称为$\epsilon$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），如果
 \[
-\forall h\in H, |L_S(h) - L_D(h)| \leq \varepsilon.
+\forall h \in \mathcal{H},\,\, \left|L_S(h) - L_{\mathcal{D}}(h)\right| \leq \varepsilon.
 \]
+\end{definition}
 
-% 第2张图内容：ERM学习规则的保证
-当样本训练集是$\frac{\varepsilon}{2}$-代表性样本集时，ERM学习规则保证返回一个好的假设。定理：假设训练集S为$\frac{\varepsilon}{2}$-代表性样本集（相对于定义域Z、假设类$\mathcal{H}$、损失函数$\ell$和分布D），那么，$ERM_{\mathcal{H}}(S)$的任何输出，即任何$h_{S}\in\arg\min\limits_{h\in\mathcal{H}}L_{S}(h)$，均满足：
+当样本训练集是$\frac{\varepsilon}{2}$-代表性样本集时，ERM学习规则保证返回一个好的假设。
+
+\begin{theorem}
+假设训练集$S$为$\frac{\varepsilon}{2}$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），那么，$\text{ERM}_{\mathcal{H}}(S)$的任何输出，即任何$h_S \in \arg\min_{h \in \mathcal{H}} L_S(h)$，均满足：
 \[
-L_{\mathcal{D}}(h_{S})\leq\min\limits_{h\in\mathcal{H}}L_{\mathcal{D}}(h)+\epsilon.
+L_{\mathcal{D}}(h_S) \leq \min_{h \in \mathcal{H}} L_{\mathcal{D}}(h) + \epsilon.
 \]
+\end{theorem}
 
-% 第3张图内容：一致收敛性定义
-定义（一致收敛性）称假设类$\mathcal{H}$具有一致收敛性（相对于定义域Z和损失函数$\ell$），如果存在一个函数$m_{\mathcal{H}}^{UC}:(0,1)^{2}\to N$，使得对于任意$\varepsilon\in(0,1)$和$\delta\in(0,1)$以及对于Z上的任意概率分布D，若S是根据D独立同分布抽取的$m\geq m_{\mathcal{H}}^{UC}(\varepsilon,\delta)$个样本，则至少以$1-\delta$的概率成立S是$\varepsilon$-代表集。
+\begin{definition}[一致收敛性]
+称假设类$\mathcal{H}$具有一致收敛性（相对于定义域$Z$和损失函数$\ell$），如果存在一个函数$m_{\mathcal{H}}^{UC}: (0,1)^2 \to \mathbb{N}$，使得对于任意$\varepsilon \in (0,1)$和$\delta \in (0,1)$以及对于$Z$上的任意概率分布$\mathcal{D}$，若$S$是根据$\mathcal{D}$独立同分布抽取的$m \geq m_{\mathcal{H}}^{UC}(\varepsilon,\delta)$个样本，则至少以$1-\delta$的概率成立$S$是$\varepsilon$-代表集。
+\end{definition}
 
-% 第4张图内容：样本复杂度解释
-与PAC学习中样本复杂度的定义类似，函数$m_{\mathcal{H}}^{UC}$衡量的是获取一致收敛特性所需的（最小）样本复杂度，即我们需要多少个样本才能确保样本在至少$1-\delta$的概率下S为$\varepsilon$-代表性样本集。此处的“一致”指的是具有一个固定样本量，该样本量适用于$\mathcal{H}$中的所有成员，并且在定义域上的所有可能概率分布下均有效。
+与PAC学习中样本复杂度的定义类似，函数$m_{\mathcal{H}}^{UC}$衡量的是获取一致收敛特性所需的（最小）样本复杂度，即我们需要多少个样本才能确保样本在至少$1-\delta$的概率下$S$为$\varepsilon$-代表性样本集。此处的"一致"指的是具有一个固定样本量，该样本量适用于$\mathcal{H}$中的所有成员，并且在定义域上的所有可能概率分布下均有效。
 
-% 第5张图内容：重复内容，已合并，不重复输出
+\begin{corollary}
+如果假设类$\mathcal{H}$具有与函数$m_{\mathcal{H}}^{UC}$相关的一致收敛性质，则该假设类是不可知PAC可学习的，其样本复杂度为$m_{\mathcal{H}}(\varepsilon,\delta) \leq m_{\mathcal{H}}^{UC}(\frac{\varepsilon}{2},\delta)$。此外，在这种情况下，$\text{ERM}_{\mathcal{H}}$范式是关于假设类$\mathcal{H}$的一个成功的不可知PAC学习器。
+\end{corollary}
 
-% 第6张图内容：推论
-推论：如果假设类$\mathcal{H}$具有与函数$m_{\mathcal{H}}^{UC}$相关的一致收敛性质，则该假设类是不可知PAC可学习的，其样本复杂度为$m_{\mathcal{H}}(\varepsilon,\delta)\leq m_{\mathcal{H}}^{UC}(\frac{\varepsilon}{2},\delta)$。此外，在这种情况下，$ERM_{\mathcal{H}}$范式是关于假设类$\mathcal{H}$的一个成功的不可知PAC学习器。
-
-% 第7张图内容：节标题
 \section{有限类是不可知PAC可学习的}
 
-% 第8张图内容：两步论证方法
-由上述推论，只要我们证明有限假设类具有一致收敛性，则“每个有限假设类都是不可知PAC可学习的”将随之成立。为了证明一致收敛性成立，我们采用一种两步论证方法。第一步应用联合区间估计定理，而第二步则运用测度集中不等式。
+由上述推论，只要我们证明有限假设类具有一致收敛性，则"每个有限假设类都是不可知PAC可学习的"将随之成立。为了证明一致收敛性成立，我们采用一种两步论证方法。第一步应用联合区间估计定理，而第二步则运用测度集中不等式。
 
-% 第9张图内容：样本容量要求
-固定$\varepsilon$、$\delta$，我们需要找到一个样本容量m，以确保对于任意D，以至少$1-\delta$的概率，从D中采样得到的独立同分布样本选择$S=\left(z_{1},z_{2},\cdots,z_{m}\right)$，对于所有$h\in\mathcal{H}$，$|L_{S}(h)-L_{D}(h)|\leq\varepsilon$，即
+固定$\varepsilon$、$\delta$，我们需要找到一个样本容量$m$，以确保对于任意$\mathcal{D}$，以至少$1-\delta$的概率，从$\mathcal{D}$中采样得到的独立同分布样本选择$S = (z_1, z_2, \cdots, z_m)$，对于所有$h \in \mathcal{H}$，$|L_S(h) - L_{\mathcal{D}}(h)| \leq \varepsilon$，即
 \[
-\mathcal{D}^{m}\left(\left\{S:\forall h\in\mathcal{H},|L_{S}(h)-L_{\mathcal{D}}(h)|\leq\epsilon\right\}\right)\geq 1-\delta.
+\mathcal{D}^m\left(\left\{S : \forall h \in \mathcal{H}, |L_S(h) - L_{\mathcal{D}}(h)| \leq \epsilon\right\}\right) \geq 1-\delta.
 \]
 等价地，我们需要证明
 \[
-\mathcal{D}^{m}\left(\left\{S:\exists h\in\mathcal{H},|L_{S}(h)-L_{\mathcal{D}}(h)|>\epsilon\right\}\right)<\delta.
+\mathcal{D}^m\left(\left\{S : \exists h \in \mathcal{H}, |L_S(h) - L_{\mathcal{D}}(h)| > \epsilon\right\}\right) < \delta.
 \]
 
-% 第10张图内容：并集界应用
 由
 \[
-\{S:\exists h\in\mathcal{H},|L_{S}(h)-L_{\mathcal{D}}(h)|>\epsilon\}=\cup_{h\in\mathcal{H}}\{S:|L_{S}(h)-L_{\mathcal{D}}(h)|>\epsilon\},
+\{S : \exists h \in \mathcal{H}, |L_S(h) - L_{\mathcal{D}}(h)| > \epsilon\} = \bigcup_{h \in \mathcal{H}} \{S : |L_S(h) - L_{\mathcal{D}}(h)| > \epsilon\},
 \]
 应用并集界，我们得到
 \[
-\mathcal{D}^{m}(\{S:\exists h\in\mathcal{H},|L_{S}(h)-L_{\mathcal{D}}(h)|>\epsilon\})\leq\sum_{h\in\mathcal{H}}\mathcal{D}^{m}(\{S:|L_{S}(h)-L_{\mathcal{D}}(h)|>\epsilon\}).
+\mathcal{D}^m(\{S : \exists h \in \mathcal{H}, |L_S(h) - L_{\mathcal{D}}(h)| > \epsilon\}) \leq \sum_{h \in \mathcal{H}} \mathcal{D}^m(\{S : |L_S(h) - L_{\mathcal{D}}(h)| > \epsilon\}).
 \]
-第二步将论证不等式右侧的每一项均足够小（对于足够大的m）。即证明对于任何固定的假设h（该假设在训练集抽样之前就已预先选定），真实风险与经验风险之间的差距$|L_{S}(h)-L_{D}(h)|$很可能较小。
 
-% 第1张图内容：经验风险与真实风险的关系
-由$L_{\mathcal{D}}(h) = \mathbb{E}_{z \sim \mathcal{D}}[\ell(h,z)]$，$L_{S}(h) = \frac{1}{m}\sum_{i=1}^{m}\ell(h,z_i)$。由于每个$z_i$从$\mathcal{D}$中独立随机采样，因此随机变量$\ell(h,z_i)$的期望值即为$L_{\mathcal{D}}(h)$。根据期望的线性性质，可以得出$L_{\mathcal{D}}(h)$也是$L_{S}(h)$的期望值。因此，$|L_{S}(h)-L_{\mathcal{D}}(h)|$即为随机变量$L_{S}(h)$与其期望值之间的偏差。我们需要证明$L_{S}(h)$的度量值会集中在其期望值附近。
+第二步将论证不等式右侧的每一项均足够小（对于足够大的$m$）。即证明对于任何固定的假设$h$（该假设在训练集抽样之前就已预先选定），真实风险与经验风险之间的差距$|L_S(h) - L_{\mathcal{D}}(h)|$很可能较小。
 
-% 第2张图内容：大数定律的局限性
-由大数定律，当$m$趋于无穷大时经验平均值会收敛于其真实期望。这对于$L_{S}(h)$同样成立，因为它是$m$个独立同分布随机变量的经验平均值。然而，由于大数定律仅是一种渐近性结果，它并未提供任何关于在给定的有限样本规模下，经验估算误差与其真实值之间差距的信息。
+由$L_{\mathcal{D}}(h) = \mathbb{E}_{z \sim \mathcal{D}}[\ell(h,z)]$，$L_S(h) = \frac{1}{m} \sum_{i=1}^{m} \ell(h,z_i)$。由于每个$z_i$从$\mathcal{D}$中独立随机采样，因此随机变量$\ell(h,z_i)$的期望值即为$L_{\mathcal{D}}(h)$。根据期望的线性性质，可以得出$L_{\mathcal{D}}(h)$也是$L_S(h)$的期望值。因此，$|L_S(h) - L_{\mathcal{D}}(h)|$即为随机变量$L_S(h)$与其期望值之间的偏差。我们需要证明$L_S(h)$的度量值会集中在其期望值附近。
 
-% 第3张图内容：Hoeffding不等式介绍
-我们将使用Hoeffding提出的集中度不等式，其用于量化经验平均值与其期望之间的差距。引理（Hoeffding不等式）设$\theta_1, \theta_2, \dots, \theta_m$是一组独立同分布的随机变量，假设对所有$i$，$\mathbb{E}[\theta_i]=\mu$且$\mathbb{P}[a\leq\theta_i\leq b]=1$。那么对于任意$\varepsilon>0$，
+由大数定律，当$m$趋于无穷大时经验平均值会收敛于其真实期望。这对于$L_S(h)$同样成立，因为它是$m$个独立同分布随机变量的经验平均值。然而，由于大数定律仅是一种渐近性结果，它并未提供任何关于在给定的有限样本规模下，经验估算误差与其真实值之间差距的信息。我们将使用Hoeffding提出的集中度不等式，其用于量化经验平均值与其期望之间的差距。
+
+\begin{lemma}[Hoeffding不等式]
+设$\theta_1, \theta_2, \dots, \theta_m$是一组独立同分布的随机变量，假设对所有$i$，$\mathbb{E}[\theta_i] = \mu$且$\mathbb{P}[a \leq \theta_i \leq b] = 1$。那么对于任意$\varepsilon > 0$，
 \[
-\mathbb{P}\left[\left|\frac{1}{m}\sum_{i=1}^m\theta_i-\mu\right|>\varepsilon\right]\leq 2\exp\left(-2m\varepsilon^2/(b-a)^2\right).
+\mathbb{P}\left[\left|\frac{1}{m}\sum_{i=1}^m \theta_i - \mu\right| > \varepsilon\right] \leq 2\exp\left(-2m\varepsilon^2/(b-a)^2\right).
 \]
+\end{lemma}
 
-% 第4张图内容：将Hoeffding不等式应用于学习问题
-令$\theta_i$为随机变量$\ell(h,z_i)$，由于$h$是固定的，而$z_1, z_2, \dots, z_m$均为独立同分布的样本，由此可得$\theta_1, \theta_2, \dots, \theta_m$也是独立同分布的随机变量。此外，$L_{S}(h)=\frac{1}{m}\sum_{i=1}^{m}\theta_i$，$L_{\mathcal{D}}(h)=\mu$。进一步假设$\ell$的取值范围为$[0,1]$，从而$\theta_i\in[0,1]$，我们由此得到
+令$\theta_i$为随机变量$\ell(h,z_i)$，由于$h$是固定的，而$z_1, z_2, \dots, z_m$均为独立同分布的样本，由此可得$\theta_1, \theta_2, \dots, \theta_m$也是独立同分布的随机变量。此外，$L_S(h) = \frac{1}{m}\sum_{i=1}^{m} \theta_i$，$L_{\mathcal{D}}(h) = \mu$。进一步假设$\ell$的取值范围为$[0,1]$，从而$\theta_i \in [0,1]$，我们由此得到
 \[
-\mathcal{D}^{m}\left(\left\{S:|L_{S}(h)-L_{\mathcal{D}}(h)|>\varepsilon\right\}\right)=\mathbb{P}\left[\left|\frac{1}{m}\sum_{i=1}^{m}\theta_i-\mu\right|>\varepsilon\right]\leq 2\exp\left(-2m\varepsilon^2\right).
+\mathcal{D}^m\left(\left\{S : |L_S(h) - L_{\mathcal{D}}(h)| > \varepsilon\right\}\right) = \mathbb{P}\left[\left|\frac{1}{m}\sum_{i=1}^{m} \theta_i - \mu\right| > \varepsilon\right] \leq 2\exp\left(-2m\varepsilon^2\right).
 \]
 
-% 第5张图内容：有限假设类一致收敛的推导
 从而有
 \[
-\mathcal{D}^{m}\left(\left\{S:\exists h\in\mathcal{H},|L_{S}(h)-L_{\mathcal{D}}(h)|>\varepsilon\right\}\right)\leq\sum_{h\in\mathcal{H}}2\exp\left(-2m\varepsilon^2\right)=2|\mathcal{H}|\exp\left(-2m\varepsilon^2\right).
-\]
-最后，如果我们选择$m\geq\frac{\log(2|\mathcal{H}|/\delta)}{2\varepsilon^2}$，则有
-\[
-\mathcal{D}^{m}\left(\left\{S:\exists h\in\mathcal{H},|L_{S}(h)-L_{\mathcal{D}}(h)|>\varepsilon\right\}\right)\leq\delta.
+\mathcal{D}^m\left(\left\{S : \exists h \in \mathcal{H}, |L_S(h) - L_{\mathcal{D}}(h)| > \varepsilon\right\}\right) \leq \sum_{h \in \mathcal{H}} 2\exp\left(-2m\varepsilon^2\right) = 2|\mathcal{H}|\exp\left(-2m\varepsilon^2\right).
 \]
 
-% 第6张图内容：有限假设类一致收敛定理
-定理 设$\mathcal{H}$是一个有限假设类，$Z$是定义域，$\ell:\mathcal{H}\times Z\to[0,1]$是一个损失函数，则$\mathcal{H}$具有一致收敛性质，其样本复杂度为
+最后，如果我们选择$m \geq \frac{\log(2|\mathcal{H}|/\delta)}{2\varepsilon^2}$，则有
 \[
-m_{\mathcal{H}}^{uc}(\varepsilon,\delta)\leq\left\lceil\frac{\log(2|\mathcal{H}|/\delta)}{2\varepsilon^2}\right\rceil.
+\mathcal{D}^m\left(\left\{S : \exists h \in \mathcal{H}, |L_S(h) - L_{\mathcal{D}}(h)| > \varepsilon\right\}\right) \leq \delta.
+\]
+
+\begin{theorem}
+设$\mathcal{H}$是一个有限假设类，$Z$是定义域，$\ell: \mathcal{H} \times Z \to [0,1]$是一个损失函数，则$\mathcal{H}$具有一致收敛性质，其样本复杂度为
+\[
+m_{\mathcal{H}}^{uc}(\varepsilon,\delta) \leq \left\lceil \frac{\log(2|\mathcal{H}|/\delta)}{2\varepsilon^2} \right\rceil.
 \]
 此外，该假设类可以通过ERM算法不可知PAC可学习，其样本复杂度为
 \[
-m_{\mathcal{H}}(\varepsilon,\delta)\leq m_{\mathcal{H}}^{uc}(\varepsilon/2,\delta)\leq\left\lceil\frac{2\log(2|\mathcal{H}|/\delta)}{\varepsilon^2}\right\rceil.
+m_{\mathcal{H}}(\varepsilon,\delta) \leq m_{\mathcal{H}}^{uc}(\varepsilon/2,\delta) \leq \left\lceil \frac{2\log(2|\mathcal{H}|/\delta)}{\varepsilon^2} \right\rceil.
 \]
+\end{theorem}
 
-% 第7张图内容：离散化技巧引入
-注："离散化技巧" 尽管前述推论仅适用于有限假设类，但有一种简单的方法可以让我们对无限假设类的实际样本复杂度做出非常准确的估计。考虑一个由$d$个参数来表征的假设类。例如，假设$X=\mathbb{R}$，$Y=\{\pm1\}$，且假设类$\mathcal{H}$包含所有形式为$h_{\theta}(x)=\text{sign}(x-\theta)$的函数（即每个假设都由一个参数$\theta$来表征，且对于所有大于$\theta$的样本，假设输出$1$，对于小于$\theta$的样本，输出$-1$）。
+\begin{remark}
+"离散化技巧" 尽管前述推论仅适用于有限假设类，但有一种简单的方法可以让我们对无限假设类的实际样本复杂度做出非常准确的估计。考虑一个由$d$个参数来表征的假设类。例如，假设$X = \mathbb{R}$，$Y = \{\pm1\}$，且假设类$\mathcal{H}$包含所有形式为$h_{\theta}(x) = \text{sign}(x-\theta)$的函数（即每个假设都由一个参数$\theta$来表征，且对于所有大于$\theta$的样本，假设输出$1$，对于小于$\theta$的样本，输出$-1$）。这是一类具有无限规模的假设类。然而，如果我们要在实际操作中学习这一假设类，并使用计算机进行处理，我们很可能需要借助浮点表示法（如64位）来存储实数。由此可知，在实际操作中，我们的假设类是通过一组可以用64位浮点数表示的标量来参数化的。这类标量最多有$2^{64}$个，因此我们假设类在实际中的规模最多为$2^{64}$。
 
-% 第8张图内容：浮点表示的实际限制
-这是一类具有无限规模的假设类。然而，如果我们要在实际操作中学习这一假设类，并使用计算机进行处理，我们很可能需要借助浮点表示法（如64位）来存储实数。由此可知，在实际操作中，我们的假设类是通过一组可以用64位浮点数表示的标量来参数化的。这类标量最多有$2^{64}$个，因此我们假设类在实际中的规模最多为$2^{64}$。
-
-% 第9张图内容：参数化假设类的样本复杂度
 更一般地，如果我们的假设类是通过$d$个数来参数化的，那么在实际操作中，我们学习到的假设类规模最多为$2^{64d}$。根据上述定理，我们可以得出此假设类可学习的样本复杂度的一个上界为：
 \[
-\frac{128d+2\log(2/\delta)}{\varepsilon^2}.
+\frac{128d + 2\log(2/\delta)}{\varepsilon^2}.
 \]
 样本复杂度的这一上界依赖于机器所采用的特定实数表示方式。尽管如此，离散化技巧仍可用于在许多实际情境中对样本复杂度进行粗略估算。
-
+\end{remark}
