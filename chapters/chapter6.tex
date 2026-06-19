@@ -32,7 +32,7 @@ HS_d = \text{sign} \odot L_d = \{x \mapsto \text{sign}(h_{w,b}(x)) : h_{w,b} \in
 
 可以证明$\text{VCdim}(HS_d) = d+1$。由此可知，只要样本规模满足$\Omega\left(\frac{d+\log(1/\delta)}{\varepsilon}\right)$的条件，我们便可通过$\text{ERM}$范式来学习半空间假设类。
 
-\noindent\textbf{一、半空间假设类的线性规划方法}
+\subsection{半空间假设类的线性规划方法}
 
 线性规划（LP）问题是在满足线性不等式约束的条件下最大化一个线性函数的问题。也可写作：
 \[
@@ -66,7 +66,7 @@ Aw \geq v.
 线性规划形式要求一个最大化目标，但所有满足约束条件的$w$都是等价的输出假设候选。因此，我们设置一个"哑元"目标函数$u = (0, \ldots, 0) \in \mathbb{R}^{d}$。
 
 \vspace{1em}
-\noindent\textbf{二、半空间感知器算法}
+\subsection{半空间感知器算法}
 
 ERM规则的一种不同实现方式是感知器算法。感知器算法是一种迭代算法，用于构建一系列向量$w^{(1)}, w^{(2)}, \ldots$。初始时，$w^{(1)}$被设定为全为零的向量。在$t$轮迭代中，感知器会找到一个被$w^{(t)}$错误标记的样本$i$，即$y_i \langle w^{(t)}, x_i \rangle < 0$的样本。然后，感知器通过向$w^{(t)}$中添加被标记为$y_i$的样本$x_i$的值$y_i x_i$来更新$w^{(t)}$，即$w^{(t+1)} = w^{(t)} + y_i x_i$。注意的是，我们的目标是确保对所有$i$而言，$y_i \langle w, x_i \rangle > 0$。由
 \[
@@ -74,16 +74,20 @@ y_i \langle w^{(t+1)}, x_i \rangle = y_i \langle w^{(t)} + y_i x_i, x_i \rangle 
 \]
 因此，感知器的更新引导预测器在第$i$个示例上预测"更正确"。
 
-\begin{verbatim}
-Batch Perceptron
-input: A training set (x_1, y_1), ..., (x_m, y_m)
-initialize: w^{(1)} = (0, ..., 0)
-for t = 1, 2, ...
-    if exists i s.t. y_i<w^{(t)}, x_i> < 0 then
-        w^{(t+1)} = w^{(t)} + y_i x_i
-    else
-        output w^{(t)}
-\end{verbatim}
+\begin{algorithm}[H]
+\caption{Batch Perceptron}
+\begin{algorithmic}
+\STATE input: A training set $(x_1, y_1), \ldots, (x_m, y_m)$
+\STATE initialize: $w^{(1)} = (0, \ldots, 0)$
+\FOR{$t = 1, 2, \ldots$}
+    \IF{$\exists i$ s.t.\ $y_i \langle w^{(t)}, x_i \rangle < 0$}
+        \STATE $w^{(t+1)} = w^{(t)} + y_i x_i$
+    \ELSE
+        \STATE output $w^{(t)}$
+    \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
 
 以下定理保证，在可分的情况下，感知器算法在所有样本点被正确分类时停止。
 
@@ -243,7 +247,7 @@ A\hat{w} = AA^+b = VDV^TVD^+V^Tb = VDD^+V^Tb = \sum_{i:v_{i,i} \neq 0} v_i v_i^T
 
 由于$x_1, x_2, \cdots, x_m$张成空间与那些$v_i$张成空间相同，且$b$在$x_i$张成空间内，由此可得$A\hat{w} = b$，得证。
 
-\section*{二、用于多项式回归任务的线性回归}
+\section{用于多项式回归任务的线性回归}
 
 一些学习任务需要非线性预测器，例如多项式预测器。以一个一维$n$次多项式函数为例，即
 \[
@@ -260,7 +264,20 @@ p(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n
 \psi(x) = (1, x, x^2, \cdots, x^n).
 \]
 
-\section*{三、逻辑斯蒂回归}
+注意到$X = R$，$p(x)$是一个一维多项式，且$Y = R$，因此这是一个回归问题。
+
+学习这个假设类的一种方法是将其归结为线性回归问题，我们已经展示了如何求解线性回归问题。要将一个多项式回归问题转换为线性回归问题，我们需定义映射$\psi: R \to R^{n+1}$，使得
+\[
+\psi(x) = (1, x, x^2, \cdots, x^n)。
+\]
+
+\[
+p(\psi(x)) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n = \langle \mathbf{a}, \psi(x) \rangle
+\]
+
+我们可以通过使用如前所述的最小二乘算法来找到最优系数向量$\mathbf{a}$。
+
+\section{逻辑斯蒂回归}
 
 在逻辑斯蒂回归中，我们需要学习一类从$\mathbb{R}^d$映射到区间$[0,1]$的函数$h$。逻辑斯蒂回归用于分类任务时，我们可以将$h(x)$解释为$x$的标签为1的概率。与逻辑斯蒂回归相关的假设类是由sigmoid函数$\phi_{sig}: \mathbb{R} \to [0,1]$与线性函数类$L_d$复合而成的。逻辑斯蒂回归中使用的sigmoid函数定义如下：
 \[
@@ -291,5 +308,3 @@ H_{sig} = \phi_{sig} \circ L_d = \{ \mathbf{x} \mapsto \phi_{sig}(\langle \mathb
 \]
 
 逻辑斯蒂损失函数的优势在于它相对于$w$而言是一个凸函数；因此，利用标准方法可以高效地解决ERM问题。我们将在后续章节中探讨如何通过用凸函数来学习，并特别设计一种用于最小化凸函数的简单算法。
-
-如此一来，学习器便面临在这两种考量之间做出合理权衡的问题。
