@@ -38,28 +38,6 @@ L_{\mathcal{D}}(h_S) \leq L_S(h_S) + \frac{\epsilon}{2} \leq L_S(h) + \frac{\eps
 
 与PAC学习中样本复杂度的定义类似，函数$m_{\mathcal{H}}^{UC}$衡量的是获取一致收敛特性所需的（最小）样本复杂度，即我们需要多少个样本才能确保样本在至少$1-\delta$的概率下$S$为$\varepsilon$-代表性样本集。此处的"一致"指的是具有一个固定样本量，该样本量适用于$\mathcal{H}$中的所有成员，并且在定义域上的所有可能概率分布下均有效。
 
-\begin{definition}[$\epsilon$-代表性样本集]
-训练集$S$被称为$\epsilon$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），如果
-\[
-\forall h \in \mathcal{H},\,\, \left|L_S(h) - L_{\mathcal{D}}(h)\right| \leq \varepsilon.
-\]
-\end{definition}
-
-当样本训练集是$\frac{\varepsilon}{2}$-代表性样本集时，ERM学习规则保证返回一个好的假设。
-
-\begin{theorem}
-假设训练集$S$为$\frac{\varepsilon}{2}$-代表性样本集（相对于定义域$Z$、假设类$\mathcal{H}$、损失函数$\ell$和分布$\mathcal{D}$），那么，$\text{ERM}_{\mathcal{H}}(S)$的任何输出，即任何$h_S \in \arg\min_{h \in \mathcal{H}} L_S(h)$，均满足：
-\[
-L_{\mathcal{D}}(h_S) \leq \min_{h \in \mathcal{H}} L_{\mathcal{D}}(h) + \epsilon.
-\]
-\end{theorem}
-
-\begin{definition}[一致收敛性]
-称假设类$\mathcal{H}$具有一致收敛性（相对于定义域$Z$和损失函数$\ell$），如果存在一个函数$m_{\mathcal{H}}^{UC}: (0,1)^2 \to \mathbb{N}$，使得对于任意$\varepsilon \in (0,1)$和$\delta \in (0,1)$以及对于$Z$上的任意概率分布$\mathcal{D}$，若$S$是根据$\mathcal{D}$独立同分布抽取的$m \geq m_{\mathcal{H}}^{UC}(\varepsilon,\delta)$个样本，则至少以$1-\delta$的概率成立$S$是$\varepsilon$-代表集。
-\end{definition}
-
-与PAC学习中样本复杂度的定义类似，函数$m_{\mathcal{H}}^{UC}$衡量的是获取一致收敛特性所需的（最小）样本复杂度，即我们需要多少个样本才能确保样本在至少$1-\delta$的概率下$S$为$\varepsilon$-代表性样本集。此处的"一致"指的是具有一个固定样本量，该样本量适用于$\mathcal{H}$中的所有成员，并且在定义域上的所有可能概率分布下均有效。
-
 \begin{corollary}
 如果假设类$\mathcal{H}$具有与函数$m_{\mathcal{H}}^{UC}$相关的一致收敛性质，则该假设类是不可知PAC可学习的，其样本复杂度为$m_{\mathcal{H}}(\varepsilon,\delta) \leq m_{\mathcal{H}}^{UC}(\frac{\varepsilon}{2},\delta)$。此外，在这种情况下，$\text{ERM}_{\mathcal{H}}$范式是关于假设类$\mathcal{H}$的一个成功的不可知PAC学习器。
 \end{corollary}

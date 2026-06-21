@@ -2,13 +2,13 @@
 
 学习理论研究的是我们能够在多大程度上使$\mathcal{H}$变得尽量丰富，同时仍能保持合理的估计误差。在许多情况下，实证研究侧重于为特定域集设计优良的假设类。（这里"优良"意指此假设类的逼近误差不会过高）其理念在于：尽管我们并非专家且不知晓如何构建最优分类器，但我们对于手头的具体问题仍具备一些先验知识，这使我们能够设计出既具备良好逼近误差、又具备合理估计误差的假设类。
 
-"没有免费午餐"定理表明不存在普适的学习器。每一个学习器都必须被限定于某个特定任务，并利用关于该任务的某些先前知识才能获得成功。迄今为止，我们已通过将输出假设限制于所选假设类来构建先验知识模型。在选择假设类时，我们面临着一个取舍问题：是选择范围更广或更复杂的假设类，其更有可能具有较小的逼近误差，还是选择范围更受限的假设类，其可确保估计误差较小。
+"没有免费午餐"定理表明不存在普适的学习器。每一个学习器都必须被限定于某个特定任务，并利用关于该任务的某些先验知识才能获得成功。迄今为止，我们已通过将输出假设限制于所选假设类来构建先验知识模型。在选择假设类时，我们面临着一个取舍问题：是选择范围更广或更复杂的假设类，其更有可能具有较小的逼近误差，还是选择范围更受限的假设类，其可确保估计误差较小。
 
 ERM$_{\mathcal{H}}$规则中的误差可分解为近似误差和估计误差。近似误差取决于我们的先验知识（由假设类$\mathcal{H}$的选择来反映）与潜在的未知分布之间的契合程度。PAC可学习性的定义则要求估计误差在所有分布上均能被统一限制在一定范围内。截至目前，我们已发现有限类是可学习的，但所有函数（覆盖无限规模域）的假设类则不是可学习的。是什么因素使得一类可学习而另一类不可学习呢？无限规模假设类是否可能具有可学习性？如果可能，那么决定其样本复杂度的因素又是什么？
 
 目标：哪些假设类$\mathcal{H}$是PAC可学习或不可知PAC可学习的？如何准确描述学习给定假设类所需的样本复杂度？首先表明，无限假设类确实可以具备可学习性，由此推导出假设类有限性并非可学习性的必要条件。对二分类问题带0-1损失函数的情形，对可学习假设类进行了简明扼要的刻画。（依赖于瓦普尼克-切尔沃嫩基斯维度（VC-维度）的集合论概念，并给出了若干实例）
 
-\section{无限大小的假设类可以被学习}
+\section{无限大小的假设类可以被学习（在特定情况下）}
 
 在前面的章节中，我们已看到有限假设类是可学习的，而且实际上有限假设类样本复杂度的上限被其规模的对数所限定。为了证明假设类的规模并非对其样本复杂度的恰当表征，我们首先呈现一个关于无限规模假设类且可学习的简单示例。
 
@@ -23,7 +23,7 @@ ERM$_{\mathcal{H}}$规则中的误差可分解为近似误差和估计误差。�
 \begin{proof}
 设$a^{*}$为一个阈值，使得假设$h^{*}(x) = \mathbbm{1}_{[x < a^{*}]}$达到$L_{\mathcal{D}}(h^{*}) = 0$。设$\mathcal{D}_x$为域集$X$上的边缘分布，且设$a_0 < a^{*} < a_1$满足
 \[
-\mathop{\mathbb{P}}_{x \sim \mathcal{D}_x}[x \in (a_0, a^{\star})] = \mathop{\mathbb{P}}_{x \sim \mathcal{D}_x}[x \in (a^{\star}, a_1)] = \varepsilon.
+\mathop{\mathbb{P}}_{x \sim \mathcal{D}_x}[x \in (a_0, a^{*})] = \mathop{\mathbb{P}}_{x \sim \mathcal{D}_x}[x \in (a^{\star}, a_1)] = \varepsilon.
 \]
 （如果$\mathcal{D}_x(-\infty, a^{*}) \leq \varepsilon$，则我们设定$a_0 = -\infty$，对$a_1$作类似处理）
 
@@ -39,7 +39,7 @@ ERM$_{\mathcal{H}}$规则中的误差可分解为近似误差和估计误差。�
 \]
 事件$b_0 < a_0$发生当且仅当$S$中的所有样本都不在区间$(a_0, a^{*})$内，即有
 \[
-\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_0 < a_0] = \mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[\forall (x,y) \in S,\, x \notin (a_0, a^{\star})] = (1-\varepsilon)^m \leq e^{-\varepsilon m}.
+\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_0 < a_0] = \mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[\forall (x,y) \in S,\, x \notin (a_0, a^{*})] = (1-\varepsilon)^m \leq e^{-\varepsilon m}.
 \]
 类似地，$\mathop{\mathbb{P}}_{S \sim \mathcal{D}^m}[b_1 > a_1] \leq e^{-\varepsilon m}$。因此，
 \[
@@ -50,6 +50,7 @@ ERM$_{\mathcal{H}}$规则中的误差可分解为近似误差和估计误差。�
 
 由此可见，尽管$\mathcal{H}$的有限性是其具有可学习性的一个充分条件，但它并非必要条件。正如我们将要展示的，一种被称为假设类的VC维度的属性能够恰当地表征其可学习性。
 
+\section{VC维度}
 \begin{definition}[$\mathcal{H}$对$C$的限制]
 设$\mathcal{H}$为从$X$到$\{0,1\}$的函数的集合，且$C = \{c_1, c_2, \cdots, c_m\}$为$X$的子集，$\mathcal{H}$对$C$的限制是指可从$\mathcal{H}$中推导出的、由$C$到$\{0,1\}$映射而成的所有函数组成的集合，即：
 \[
@@ -94,19 +95,78 @@ ERM$_{\mathcal{H}}$规则中的误差可分解为近似误差和估计误差。�
     \item 每个大小为$d+1$的集合$C$都不被$\mathcal{H}$打散。
 \end{enumerate}
 
-\noindent\textbf{有限假设类。}设$\mathcal{H}$为一个有限假设类，显然，对于任何集合$C$，我们有$|\mathcal{H}_C| \leq |\mathcal{H}|$，因此若$|\mathcal{H}| < 2^{|C|}$，则$C$便无法被$\mathcal{H}$打散。这意味着$\mathrm{VCdim}(\mathcal{H}) \leq \log_2(|\mathcal{H}|)$。这表明可以从更为普遍的VC维度有限的假设类的PAC可学习性得到有限假设类的PAC可学习性。
+\begin{example}[阈值函数]
+设$\mathcal{H}$为$\mathbb{R}$上阈值函数构成的假设类。在前面的例子中，我们已证明了对于任意集合$C = \{c_1\}$，$\mathcal{H}$能够打散$C = \{c_1\}$，因此$\text{VCdim}(\mathcal{H}) \geq 1$。我们还证明了对于任意集合$C = \{c_1, c_2\}$（其中$c_1 \neq c_2$），$\mathcal{H}$并不能打散$C = \{c_1, c_2\}$。由此得出结论：$\text{VCdim}(\mathcal{H}) = 1$。
+\end{example}
 
-然而，需注意的是，有限假设类$\mathcal{H}$的VC维度可能显著小于$\log_2|\mathcal{H}|$。例如，设$X = \{1,2,\cdots,k\}$，其中$k$为某个整数，并考虑阈值函数类。则$|\mathcal{H}| = k$，但$\mathrm{VCdim}(\mathcal{H}) = 1$。由于$k$可以取任意大的值，因此$\log_2|\mathcal{H}|$与$\mathrm{VCdim}(\mathcal{H})$之间的差距可以变得非常大。
-
-\noindent\textbf{VC维度与参数数量。}在前面的示例中，VC维度恰好等于定义假设类的参数数量。尽管这种情况往往属实，但并非总是如此。例如，考虑域$X = \mathbb{R}$以及假设类$\mathcal{H} = \{h_{\theta} : \theta \in \mathbb{R}\}$，其中$h_{\theta} : X \to \{0,1\}$定义为$h_{\theta}(x) = \mathbbm{1}_{[0.5\sin(\theta x)]}$。可以证明$\mathrm{VCdim}(\mathcal{H}) = \infty$，即对于任意$d$，均能找到$d$个点被$\mathcal{H}$打散。
-
-\noindent\textbf{平行于轴的矩形。}设$\mathcal{H}$是平行于轴的矩形指示函数假设类，$\mathcal{H} = \{h_{(a_1,a_2,b_1,b_2)} : a_1 \leq a_2 \text{ and } b_1 \leq b_2\}$，其中
+\begin{example}[区间]
+设$\mathcal{H}$为$\mathbb{R}$上的区间指示函数假设类，即
 \[
-h_{(a_1,a_2,b_1,b_2)}(x_1,x_2) = \begin{cases}
+\mathcal{H} = \{h_{a,b} : a, b \in \mathbb{R}, a < b\},
+\]
+其中$h_{a,b} : \mathbb{R} \to \{0,1\}$定义为$h_{a,b}(x) = \mathbf{1}_{[x \in (a,b)]}$。选取集合$C = \{1, 2\}$，那么$\mathcal{H}$能够打散$C$，因此$\text{VCdim}(\mathcal{H}) \geq 2$。选取任意集合$C = \{c_1, c_2, c_3\}$，不失一般性，假设$c_1 \leq c_2 \leq c_3$。任何属于$\mathcal{H}$的函数都无法产生$(1, 0, 1)$，因此$\mathcal{H}$并不能打散$C = \{c_1, c_2, c_3\}$。由此得出结论：$\text{VCdim}(\mathcal{H}) = 2$。
+\end{example}
+
+\begin{example}[平行于轴的矩形]
+设$\mathcal{H}$是平行于轴的矩形指示函数假设类，
+\[
+\mathcal{H} = \{h_{(a_1, a_2, b_1, b_2)} : a_1 \leq a_2 \text{ and } b_1 \leq b_2\}
+\]
+其中
+\[
+h_{(a_1, a_2, b_1, b_2)}(x_1, x_2) = 
+\begin{cases} 
 1 & \text{if } a_1 \leq x_1 \leq a_2 \text{ and } b_1 \leq x_2 \leq b_2 \\
 0 & \text{otherwise}
-\end{cases}.
+\end{cases}
 \]
-任何属于$\mathcal{H}$的函数都无法产生$(1,0,1)$，因此$\mathcal{H}$并不能打散$C = \{c_1,c_2,c_3\}$。由此得出结论：$\mathrm{VCdim}(\mathcal{H}) = 2$。
 
-考虑任何由5个点组成的集合$C \subset \mathbb{R}^2$。在$C$中，选取最左边的点（其第一个坐标值最小）、最右边的点（第一个坐标值最大）、最下方的点（第二个坐标值最小）和最上方的点（第二个坐标值最大）。为保持描述的普遍性，我们不妨将$C$表示为$\{c_1,c_2,\dots,c_5\}$，且假设$c_5$即为未被选中的点。定义标签为$(1,1,1,1,0)$，通过一个与坐标轴平行的矩形是无法获得这一标签的。事实上，此类矩形必须包含$c_1$、$c_2$、$c_3$和$c_4$；但在这种情况下，该矩形同时也包含了$c_5$，因为其坐标位于由所选点所定义的区间内。因此，$C$并未被$\mathcal{H}$打散，从而得出$\mathrm{VCdim}(\mathcal{H}) = 4$。
+接下来将证明$\text{VCdim}(\mathcal{H}) = 4$。为此，我们需要找到一组由$4$个点组成的集合，这些点被$\mathcal{H}$打散，并证明不存在由$5$个点组成的集合能被$\mathcal{H}$打散。找到一组被分割的$4$个点相对简单。考虑任何由$5$个点组成的集合$C \subset \mathbb{R}^2$。在$C$中，选取最左边的点（其第一个坐标值最小）、最右边的点（第一个坐标值最大）、最下方的点（第二个坐标值最小）和最上方的点（第二个坐标值最大）。为保持描述的普遍性，我们不妨将$C$表示为$\{c_1, c_2, \cdots, c_5\}$，且假设$c_5$即为未被选中的点。定义标签为$(1, 1, 1, 1, 0)$，通过一个与坐标轴平行的矩形是无法获得这一标签的。事实上，此类矩形必须包含$c_1$、$c_2$、$c_3$和$c_4$；但在这种情况下，该矩形同时也包含了$c_5$，因为其坐标位于由所选点所定义的区间内。因此，$C$并未被$\mathcal{H}$打散，从而得出结果$\text{VCdim}(\mathcal{H}) = 4$。
+\end{example}
+
+\begin{example}[有限假设类]
+设$\mathcal{H}$为一个有限假设类。显然，对于任何集合$C$，我们有$|\mathcal{H}_C| \leq |\mathcal{H}|$，因此若$|\mathcal{H}| < 2^{|C|}$，则$C$便无法被$\mathcal{H}$打散。这意味着$\text{VCdim}(\mathcal{H}) \leq \log_2(|\mathcal{H}|)$。这表明可以从更为普遍的VC维度有限的假设类的PAC可学习性得到有限假设类的PAC可学习性。
+\end{example}
+
+\begin{example}[VC维度与参数数量]
+在前面的示例中，VC维度恰好等于定义假设类的参数数量。尽管这种情况往往属实，但并非总是如此。例如，考虑域$X = \mathbb{R}$以及假设类$\mathcal{H} = \{h_\theta : \theta \in \mathbb{R}\}$，其中$h_\theta : X \to \{0,1\}$定义为$h_\theta(x) = \mathbbm{1}_{[0.5 \sin(\theta x)]}$。可以证明$\text{VCdim}(\mathcal{H}) = \infty$，即对于任意$d$，均能找到$d$个点被$\mathcal{H}$打散。下面给出证明。
+
+\begin{proof}
+对于任意给定的正整数$m$，构造$m$个点，使得假设类$\mathcal{H} = \{h_\theta : \theta \in \mathbb{R}\}$能打散它们。
+
+\begin{enumerate}
+    \item 选取点集$C = \{x_1, x_2, \dots, x_m\}$，其中$x_i = 4^{-i}$（$i = 1, 2, \dots, m$）。
+    
+    \item 对于任意想要的标签向量$(y_1, y_2, \dots, y_m) \in \{0,1\}^m$，定义参数
+    \[
+    \theta = \pi \left( \sum_{j=1}^{m} y_j \cdot 4^j \right) + \frac{\pi}{4}.
+    \]
+    
+    \item 计算$\theta \cdot x_i$：
+    \[
+    \theta \cdot x_i = \pi \left( \sum_{j=1}^{m} y_j \cdot 4^{j-i} \right) + \frac{\pi}{4^{i+1}}.
+    \]
+    
+    \item 对上述值取模$2\pi$，因为正弦函数周期为$2\pi$，整数倍的$2\pi$不影响符号。
+    \begin{itemize}
+        \item 当$j > i$时，$4^{j-i}$是$4$的倍数，所以$\pi \cdot 4^{j-i}$是$2\pi$的整数倍，消除。
+        \item 当$j = i$时，保留项为$\pi \cdot y_i$。
+        \item 当$j < i$时，剩余项为$\pi \sum_{j=1}^{i-1} y_j \cdot 4^{j-i}$，这是一个小于$\pi/3$的正数（记为$\pi \cdot \delta_i$，其中$0 \leq \delta_i < 1/3$），再加上最后的偏移项$\pi / 4^{i+1}$。
+    \end{itemize}
+    因此，
+    \[
+    \theta \cdot x_i \equiv \pi \cdot y_i + \pi \cdot \varepsilon_i \pmod{2\pi},
+    \]
+    其中$\varepsilon_i = \delta_i + 1/4^{i+1}$，且严格满足$0 < \varepsilon_i < 1$。
+    
+    \item 判断$\sin(\theta \cdot x_i)$的符号：
+    \begin{itemize}
+        \item 若$y_i = 0$，则角度落在$(0, \pi)$内，$\sin > 0$，即$h_\theta(x_i) = 1$。
+        \item 若$y_i = 1$，则角度落在$(\pi, 2\pi)$内，$\sin < 0$，即$h_\theta(x_i) = 0$。
+    \end{itemize}
+    这样，对于任意给定的标签向量，都能找到一个$\theta$，使得$h_\theta$在这些点上的输出恰好与标签一致。
+    
+    \item 因为$m$可以任意大，所以对于任何正整数$m$，都存在一个大小为$m$的集合被$\mathcal{H}$打散，故$\text{VCdim}(\mathcal{H}) = \infty$。
+\end{enumerate}
+\end{proof}
+\end{example}
