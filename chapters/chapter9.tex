@@ -45,30 +45,7 @@ A = \left( \sum_{i=1}^{m} x_i x_i^T \right) \quad \text{and} \quad b = \sum_{i=1
 w = (2\lambda mI + A)^{-1}b.
 \]
 
-下面我们将正式展示正则化是如何使算法趋于稳定并防止过拟合的。接下来所进行的分析将得出如下结论：
-
-\begin{theorem}
-设$D$为一个分布，$S = \{z_1, z_2, \cdots, z_m\}$为一组独立同分布的样本序列，且$z'$为另一独立同分布，则对于任何学习算法$A$：
-\[
-\mathbb{E}_{S \sim D^m} [L_D(A(S)) - L_S(A(S))] = \mathbb{E}_{S \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)].
-\]
-\end{theorem}
-
-\begin{proof}
-由于$S$和$z'$均从$D$中独立同分布抽取，因此对于每一个$i$有
-\[
-\mathbb{E}_S[\ell(A(S), z')] = \mathbb{E}_{S^{(i)}}[\ell(A(S^{(i)}), z_i)].
-\]
-另一方面
-\[
-\mathbb{E}_S[L_S(A(S))] = \mathbb{E}_{S^{(i)}}[\ell(A(S^{(i)}), z_i)].
-\]
-得证。
-\end{proof}
-
-\begin{remark}
-上述定理告诉我们，需要多少个样本才能确保学习算法得到的预测器的泛化误差的期望值被该假设类的逼近误差加上$\varepsilon$所控制。在通常的不可知PAC可学习的定义中，我们要求学习算法得到的预测器的泛化误差在以至少$1-\delta$的概率下被该假设类的逼近误差加上$\varepsilon$所控制。
-\end{remark}
+下面我们将正式展示正则化是如何使算法趋于稳定并防止过拟合的。
 
 \section{稳定的规则不会过拟合}
 
@@ -92,14 +69,26 @@ w = (2\lambda mI + A)^{-1}b.
 \end{theorem}
 
 \begin{proof}
-由于$S$和$z'$均从$D$中独立同分布抽取，因此对于每一个$i$有
+首先，由于 $S$ 和 $z'$ 独立同分布，且 $S^{(i)}$ 是将 $S$ 中的 $z_i$ 替换为 $z'$ 后得到的集合，因此联合分布 $(S, z')$ 与 $(S^{(i)}, z_i)$ 完全相同。于是对于任意固定的 $i$，我们有：
 \[
-\mathbb{E}_{S \sim D^m} [\ell(A(S), z')] = \mathbb{E}_{S^{(i)} \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i)].
+\mathbb{E}_{S}[\ell(A(S), z')] = \mathbb{E}_{S^{(i)}}[\ell(A(S^{(i)}), z_i)].
 \]
+另一方面，根据训练误差 $L_S$ 的定义，有：
 \[
-\mathbb{E}_{S \sim D^m} [L_S(A(S))] = \mathbb{E}_{S^{(i)} \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i)].
+\mathbb{E}_S[L_S(A(S))] = \mathbb{E}_S\left[ \frac{1}{m} \sum_{i=1}^m \ell(A(S), z_i) \right]
+= \mathbb{E}_{S, i \sim U(m)}[\ell(A(S), z_i)].
 \]
-得证。
+因此，将第一个等式（对其两边取关于 $i \sim U(m)$ 的期望）与第二个等式相减，可得：
+\[
+\mathbb{E}_{S, i}[\ell(A(S^{(i)}), z_i)] - \mathbb{E}_S[L_S(A(S))]
+= \mathbb{E}_{S, z'}[\ell(A(S), z')] - \mathbb{E}_S[L_S(A(S))].
+\]
+上式左边正是定理右侧所要求的形式，而右边正是定理左侧所要求的形式。因此：
+\[
+\mathbb{E}_{S} [L_D(A(S)) - L_S(A(S))]
+= \mathbb{E}_{S, i} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)].
+\]
+定理得证。
 \end{proof}
 
 上述定理和定义告诉我们，一个学习算法不会过拟合当且仅当其单样本替换平均稳定。当然，一个不会过拟合的学习算法并不一定就是优秀的学习算法（例如，算法$A$总是输出相同的假设）。一个实用的学习算法应当能够找到这样的预测器：一方面符合训练集（即具有较低的经验风险），另一方面又不过拟合。或者，一方面需符合训练集，另一方面又要保持单样本替换平均稳定。正如我们将看到的，RLM规则中的参数$\lambda$在适应训练集与保持稳定之间达到某种平衡。
@@ -135,11 +124,7 @@ f(\alpha w + (1-\alpha)u) \leq \alpha f(w) + (1-\alpha)f(u) - \frac{\lambda}{2}\
 取极限$\alpha \to 0$，可得右侧表达式趋向于$f(w) - f(u) - \frac{\lambda}{2}\|w-u\|^2$。另一方面，左侧表达式则成为函数$g(\alpha) = f(u+\alpha(w-u))$在$\alpha=0$处的导数。由于$u$是$f$的极小值点，由此可得$\alpha=0$是$g$的极小值点，因此上述左侧表达式在$\alpha \to 0$时，其极限为零，得证。
 \end{proof}
 
-显然，每个凸函数都是$0$-强凸函数。强凸性的示意图如下图所示（此处应有图：显示强凸函数下界）。
-
-\begin{theorem}
-函数$f(w) = \lambda\|w\|^2$是$2\lambda$-强凸函数。
-\end{theorem}
+显然，每个凸函数都是$0$-强凸函数。
 
 下面证明RLM是稳定的。设$S = \{z_1, z_2, \cdots, z_m\}$为一个训练集，$z'$是一个额外的样本，$S^{(i)} = \{z_1, \cdots, z_{i-1}, z', z_{i+1}, \cdots, z_m\}$。$A$为RLM规则，即$A(S) = \mathop{\text{argmin}}_{w} (L_S(w) + \lambda\|w\|^2)$。记$f_S(w) = L_S(w) + \lambda\|w\|^2$，则$f_S$是$(2\lambda)$-强凸函数。故对于任意$v$，有
 \[

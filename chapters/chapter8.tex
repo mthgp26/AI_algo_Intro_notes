@@ -96,12 +96,18 @@ f(\alpha w_1 + (1-\alpha)w_2) &= g(\alpha \langle w_1, x \rangle + (1-\alpha)\la
 \begin{proof}
 (1)
 \begin{align*}
+g(\alpha u + (1-\alpha)v) &= \max_i f_i(\alpha u + (1-\alpha)v) \
+&\le \max_i [\alpha f_i(u) + (1-\alpha) f_i(v)] \
+&\le \max_i [\alpha g(u) + (1-\alpha) g(v)] \
+&= \alpha g(u) + (1-\alpha) g(v).
+\end{align*}
+(2)
+\begin{align*}
 g(\alpha u + (1-\alpha)v) &= \sum_{i} w_i f_i(\alpha u + (1-\alpha)v) \\
 &\leq \sum_{i} w_i [\alpha f_i(u) + (1-\alpha)f_i(v)] \\
 &= \alpha \sum_{i} w_i f_i(u) + (1-\alpha) \sum_{i} w_i f_i(v) \\
 &= \alpha g(u) + (1-\alpha)g(v).
 \end{align*}
-(2) 同理可证。
 \end{proof}
 
 \begin{example}
@@ -240,9 +246,11 @@ f(v) &= g(\langle v, x \rangle + b) \\
 对于任意$x \in \mathbb{R}^d$和$y \in \{\pm 1\}$，设$f(w) = \log(1 + \exp(-y\langle w, x \rangle))$，则$f$是$(\|x\|^2/4)$-光滑函数。
 \end{example}
 
-\noindent\textbf{（采用平方损失的线性回归）}线性回归是一种用于建模某些"解释性"变量与某些实值结果之间关系的工具。域集$X$是$\mathbb{R}^d$的一个子集，标签集$Y$是实数集。目标是学习一个能够准确拟合变量之间关系的线性函数$h: \mathbb{R}^d \to \mathbb{R}$。假设类为齐次线性函数集$\mathcal{H} = \{x \mapsto \langle w, x \rangle, w \in \mathbb{R}^d \}$，并采用平方损失函数。
+\begin{example}[采用平方损失的线性回归]
+线性回归是一种用于建模某些"解释性"变量与某些实值结果之间关系的工具。域集$X$是$\mathbb{R}^d$的一个子集，标签集$Y$是实数集。目标是学习一个能够准确拟合变量之间关系的线性函数$h: \mathbb{R}^d \to \mathbb{R}$。假设类为齐次线性函数集$\mathcal{H} = \{x \mapsto \langle w, x \rangle, w \in \mathbb{R}^d \}$，并采用平方损失函数。
 
 可以通过以下方式将此学习问题等价地建模为一个凸学习问题。每个线性函数可由向量$w \in \mathbb{R}^d$参数化。因此，我们可以定义$\mathcal{H}$为所有此类参数的集合，即$\mathcal{H} = \mathbb{R}^d$。$Z = X \times Y = \mathbb{R}^d \times d = \mathbb{R}^{d+1}$，损失函数为$\ell(w, (x, y)) = ((w, x) - y)^2$。集合$\mathcal{H}$是一个凸集，损失函数对其第一个参数也是凸函数。
+\end{example}
 
 \begin{theorem}
 若$\ell$为凸损失函数，假设类$\mathcal{H}$为凸集，则$\mathrm{ERM}_{\mathcal{H}}$问题（即在$\mathcal{H}$上最小化经验损失）是一个凸优化问题（即在凸集上最小化凸函数的问题）。
@@ -266,11 +274,11 @@ $L_S(w) = \frac{1}{m} \sum_{i=1}^m \ell(w, z_i)$是一个凸函数。因此，$\
 
 （反证法）假设$A$针对此问题是一个成功的PAC学习器。即存在一个函数$m(\cdot,\cdot)$，使得对于任意分布$D$和任意$\epsilon, \delta$，如果$A$接收到一个规模为$m = m(\epsilon, \delta)$的样本训练集$S$，则它应能以至少$1-\delta$的概率输出某个$\hat{w}$。
 
-选择$\epsilon = 1/100$, $\delta = 1/2$, $m \ge m(\epsilon, \delta)$，$\mu = \frac{2m}{8}$。我们将定义两种分布，并证明$A$很可能至少会在这两种分布之一上失败。
+选择$\epsilon = 1/100$, $\delta = 1/2$, $m \ge m(\epsilon, \delta)$，$\mu = \frac{\log (100/99)}{2m}$。我们将定义两种分布，并证明$A$很可能至少会在这两种分布之一上失败。
 
 第一种分布$D_1$由两个样本点支撑，即$z_1 = (1, 0)$和$z_2 = (\mu, -1)$，其中第一个样本点的概率为$\mu$，而第二个样本点的概率为$1-\mu$。第二种分布$D_2$则完全由样本$z_2$支撑。
 
-注意到对于这两种分布情况，样本训练集中所有样本均为第二个样本点的可能性至少为：$(1-\mu)^m \ge e^{-2\mu m} = 0.99$。因此，算法$A$在接收到包含$m$个样本组成的训练集后（注：其中每个样本都是$(1, -1)$），算法$A$输出某个$\hat{w}$。
+注意到对于这两种分布情况，样本训练集中所有样本均为第二个样本点的可能性至少为：$(1-\mu)^m \ge e^{-2\mu m} = 0.99$。因此，算法$A$在接收到包含$m$个样本组成的训练集后（注：其中每个样本都是$(\mu, -1)$），算法$A$输出某个$\hat{w}$。
 
 若$\hat{w} < -1/(2\mu)$，我们将分布设定为$D_1$。则有$L_{D_1}(\hat{w}) \ge \mu (\hat{w})^2 - L_{D_1}(0) \ge 1/(4\mu) - (1-\mu) > \epsilon$。因此，算法$A$在$D_1$上会失效。
 

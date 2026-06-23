@@ -16,7 +16,7 @@ L_d = \{x \to \langle w, x \rangle + b : w \in \mathbb{R}^d, b \in \mathbb{R}\}.
 \]
 $L_d$是一个函数集合，其中每个函数均由$w \in \mathbb{R}^d$和$b \in \mathbb{R}$参数化，且每个函数均以向量$x$作为输入，并以标量$\langle w, x \rangle + b$作为输出。
 
-线性预测器的不同假设类可由$L_d$上的一个函数$\phi: \mathbb{R} \to Y$构建。例如：在二分类问题中，我们可以选择$\phi$为符号函数$\text{sign}$。而在回归问题中$Y = \mathbb{R}$，$\phi$只需取为恒等函数即可。将$\phi$作为额外的坐标融入$w$中，同时为所有$x \in X$添加一个值为1的额外坐标，可能会更为便捷。即令$w' = (b, w_1, w_2, \cdots, w_d) \in \mathbb{R}^{d+1}$，$x' = (1, x_1, x_2, \cdots, x_d) \in \mathbb{R}^{d+1}$，则
+线性预测器的不同假设类可由$L_d$与一个函数$\phi: \mathbb{R} \to Y$构建。例如：在二分类问题中，我们可以选择$\phi$为符号函数$\text{sign}$。而在回归问题中$Y = \mathbb{R}$，$\phi$只需取为恒等函数即可。将$\phi$作为额外的坐标融入$w$中，同时为所有$x \in X$添加一个值为1的额外坐标，可能会更为便捷。即令$w' = (b, w_1, w_2, \cdots, w_d) \in \mathbb{R}^{d+1}$，$x' = (1, x_1, x_2, \cdots, x_d) \in \mathbb{R}^{d+1}$，则
 \[
 h_{w,b}(x) = \langle w, x \rangle + b = \langle w', x' \rangle.
 \]
@@ -34,10 +34,15 @@ HS_d = \text{sign} \odot L_d = \{x \mapsto \text{sign}(h_{w,b}(x)) : h_{w,b} \in
 
 \subsection{半空间假设类的线性规划方法}
 
-线性规划（LP）问题是在满足线性不等式约束的条件下最大化一个线性函数的问题。也可写作：
+线性规划（LP）问题是在满足线性不等式约束的条件下最大化一个线性函数的问题。其一般形式可写作：
+
 \[
-\text{subject to} \quad \mathbf{Aw} \geq \mathbf{v}
+\begin{aligned}
+\max_{\mathbf{w}} \quad & \mathbf{u}^T \mathbf{w} \\
+\text{s.t.} \quad & A\mathbf{w} \geq \mathbf{v}
+\end{aligned}
 \]
+
 其中$w \in \mathbb{R}^{d}$是我们所希望求解的变量向量，$A$为$m \times d$矩阵，$v \in \mathbb{R}^{m}$，$u \in \mathbb{R}^{d}$均为向量。
 
 可分情形下，半空间假设类ERM问题可以表述为一个线性规划问题。为简化起见，我们假设为齐次情形。设$S = ((x_i, y_i))$为一个规模为$m$的训练集。由于我们假设为可分情形，一个ERM预测器在训练集上应无误差。也就是说，我们需要寻找某个向量$w \in \mathbb{R}^{d}$使得：
@@ -59,13 +64,22 @@ y_i \langle w, x_i \rangle \geq 1, \quad \forall i = 1, \ldots, m.
 \]
 显然，这样的向量是一个ERM预测器。
 
-为找到满足此方程的向量，我们可以将其形式上表示为一个线性规划问题，具体如下：设$A$为一个$m \times d$矩阵，其行是实例乘以$y_i$，$A$的第$i$行是向量$y_i x_i$，$v = (1, 1, \ldots, 1) \in \mathbb{R}^{m}$，则原方程可重写为：
+现在我们将这一条件转化为线性规划的标准形式。具体地，构造$m \times d$矩阵$A$，使其第$i$行为$y_i x_i^{\top}$（即$y_i$与$x_i$的转置相乘得到的行向量），则不等式组$y_i \langle w, x_i \rangle \geq 1$可改写为矩阵形式：
 \[
-Aw \geq v.
+Aw \geq \mathbf{1},
 \]
-线性规划形式要求一个最大化目标，但所有满足约束条件的$w$都是等价的输出假设候选。因此，我们设置一个"哑元"目标函数$u = (0, \ldots, 0) \in \mathbb{R}^{d}$。
+其中$\mathbf{1} = (1, 1, \ldots, 1)^{\top} \in \mathbb{R}^{m}$为全$1$向量。展开来看，约束$Aw \geq \mathbf{1}$即为：
+\[
+\begin{pmatrix} y_1 x_1^{\top} \\ y_2 x_2^{\top} \\ \vdots \\ y_m x_m^{\top} \end{pmatrix} w \geq \begin{pmatrix} 1 \\ 1 \\ \vdots \\ 1 \end{pmatrix},
+\]
+这正好对应了$y_i \langle w, x_i \rangle \geq 1$这一组$m$个线性不等式约束。
 
-\vspace{1em}
+线性规划形式要求指定一个最大化（或最小化）的目标函数，但在当前问题中所有满足约束$Aw \geq \mathbf{1}$的$w$都是等价的输出假设候选。因此，我们设置一个"哑元"目标函数，即令$u = (0, \ldots, 0) \in \mathbb{R}^{d}$，求解
+\[
+\max_{w} \; 0^{\top} w \quad \text{s.t.} \quad Aw \geq \mathbf{1}.
+\]
+由于目标函数恒为$0$，该线性规划的任何可行解都是最优解，而可行解集恰为满足$y_i \langle w, x_i \rangle \geq 1$的所有$w$的集合。因此，求解此线性规划即可得到一个ERM预测器。
+
 \subsection{半空间感知器算法}
 
 ERM规则的一种不同实现方式是感知器算法。感知器算法是一种迭代算法，用于构建一系列向量$w^{(1)}, w^{(2)}, \ldots$。初始时，$w^{(1)}$被设定为全为零的向量。在$t$轮迭代中，感知器会找到一个被$w^{(t)}$错误标记的样本$i$，即$y_i \langle w^{(t)}, x_i \rangle < 0$的样本。然后，感知器通过向$w^{(t)}$中添加被标记为$y_i$的样本$x_i$的值$y_i x_i$来更新$w^{(t)}$，即$w^{(t+1)} = w^{(t)} + y_i x_i$。注意的是，我们的目标是确保对所有$i$而言，$y_i \langle w, x_i \rangle > 0$。由
@@ -247,26 +261,23 @@ A\hat{w} = AA^+b = VDV^TVD^+V^Tb = VDD^+V^Tb = \sum_{i:v_{i,i} \neq 0} v_i v_i^T
 
 由于$x_1, x_2, \cdots, x_m$张成空间与那些$v_i$张成空间相同，且$b$在$x_i$张成空间内，由此可得$A\hat{w} = b$，得证。
 
-\section{用于多项式回归任务的线性回归}
+\subsection*{用于多项式回归任务的线性回归}
 
 一些学习任务需要非线性预测器，例如多项式预测器。以一个一维$n$次多项式函数为例，即
 \[
 p(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n
 \]
-其中$(a_0, a_1, \cdots, a_n)$是一个大小为$n+1$的系数向量。下面，我们展示一个训练集，其使用三次多项式预测器比线性预测器拟合得更好。
+其中$(a_0, a_1, \cdots, a_n)$是一个大小为$n+1$的系数向量。%下面，我们展示一个训练集，其使用三次多项式预测器比线性预测器拟合得更好。
 
 我们将在此聚焦于一类一维$n$次多项式回归预测器，即
 \[
 \mathcal{H}_{poly}^n = \{ x \mapsto p(x) \},
 \]
-其中$p$是一个一维多项式，其阶数为$n$，由一组系数向量$(a_0, a_1, \cdots, a_n)$来参数化表示。要将一个多项式回归问题转换为线性回归问题，我们需定义映射$\psi: \mathbb{R} \to \mathbb{R}^{n+1}$，使得
-\[
-\psi(x) = (1, x, x^2, \cdots, x^n).
-\]
+其中$p$是一个一维多项式，其阶数为$n$，由一组系数向量$(a_0, a_1, \cdots, a_n)$来参数化表示。
 
-注意到$X = R$，$p(x)$是一个一维多项式，且$Y = R$，因此这是一个回归问题。
+注意到$X = \mathbb{R}$，$p(x)$是一个一维多项式，且$Y = \mathbb{R}$，因此这是一个回归问题。
 
-学习这个假设类的一种方法是将其归结为线性回归问题，我们已经展示了如何求解线性回归问题。要将一个多项式回归问题转换为线性回归问题，我们需定义映射$\psi: R \to R^{n+1}$，使得
+学习这个假设类的一种方法是将其归结为线性回归问题，我们已经展示了如何求解线性回归问题。要将一个多项式回归问题转换为线性回归问题，我们需定义映射$\psi: \mathbb{R} \to \mathbb{R}^{n+1}$，使得
 \[
 \psi(x) = (1, x, x^2, \cdots, x^n)。
 \]
