@@ -62,34 +62,70 @@ w = (2\lambda mI + A)^{-1}b.
 因为在前一项中，学习算法并未观测到样本$z_i$，而在后一项中$z_i$确实被观测到了。如果两者的差异非常大，我们便怀疑该学习算法可能出现了过拟合的情况。（因为如果学习算法在训练集中观察到某个样本，它会显著改变对该样本的预测）
 
 \begin{theorem}
-设$D$为一个分布，$S = \{z_1, z_2, \cdots, z_m\}$为一组独立同分布的样本序列，且$z'$为另一独立同分布，则对于任何学习算法$A$：
+设$D$为一个分布，$S = \{z_1, z_2, \cdots, z_m\}$为一组独立同分布的样本序列，且$z'$为另一独立同分布的样本，则对于任何学习算法$A$：
 \[
-\mathbb{E}_{S \sim D^m} [L_D(A(S)) - L_S(A(S))] = \mathbb{E}_{S \sim D^m, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)].
+\mathbb{E}_{S \sim D^m} [L_D(A(S)) - L_S(A(S))] = \mathbb{E}_{(S,z') \sim D^{m+1}, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)].
 \]
 \end{theorem}
 
 \begin{proof}
-首先，由于 $S$ 和 $z'$ 独立同分布，且 $S^{(i)}$ 是将 $S$ 中的 $z_i$ 替换为 $z'$ 后得到的集合，因此联合分布 $(S, z')$ 与 $(S^{(i)}, z_i)$ 完全相同。于是对于任意固定的 $i$，我们有：
+首先将左端展开为两项之差：
 \[
-\mathbb{E}_{S}[\ell(A(S), z')] = \mathbb{E}_{S^{(i)}}[\ell(A(S^{(i)}), z_i)].
+\mathbb{E}_{S \sim D^m} [L_D(A(S)) - L_S(A(S))] = \mathbb{E}_{S \sim D^m}[L_D(A(S))] - \mathbb{E}_{S \sim D^m}[L_S(A(S))].
 \]
-另一方面，根据训练误差 $L_S$ 的定义，有：
+
+由真实风险的定义，第一项可写为
 \[
-\mathbb{E}_S[L_S(A(S))] = \mathbb{E}_S\left[ \frac{1}{m} \sum_{i=1}^m \ell(A(S), z_i) \right]
-= \mathbb{E}_{S, i \sim U(m)}[\ell(A(S), z_i)].
+\mathbb{E}_{S \sim D^m}[L_D(A(S))] = \mathbb{E}_{S \sim D^m}[\mathbb{E}_{z \sim D}[\ell(A(S), z)]] = \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z')].
 \]
-因此，将第一个等式（对其两边取关于 $i \sim U(m)$ 的期望）与第二个等式相减，可得：
+
+第二项利用经验风险的定义以及期望的线性性质可得：
 \[
-\mathbb{E}_{S, i}[\ell(A(S^{(i)}), z_i)] - \mathbb{E}_S[L_S(A(S))]
-= \mathbb{E}_{S, z'}[\ell(A(S), z')] - \mathbb{E}_S[L_S(A(S))].
+\mathbb{E}_{S \sim D^m}[L_S(A(S))] = \mathbb{E}_S\left[\frac{1}{m}\sum_{i=1}^{m} \ell(A(S), z_i)\right] = \frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{S \sim D^m}[\ell(A(S), z_i)].
 \]
-上式左边正是定理右侧所要求的形式，而右边正是定理左侧所要求的形式。因此：
+
+接下来考察右端。将右端的期望展开：
 \[
-\mathbb{E}_{S} [L_D(A(S)) - L_S(A(S))]
-= \mathbb{E}_{S, i} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)].
+\begin{align*}
+\mathbb{E}_{(S,z') \sim D^{m+1}, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)] \\
+& = \frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S^{(i)}), z_i)] - \frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z_i)].
+\end{align*}
 \]
-定理得证。
+
+对于上式中的第二项，由于 $z'$ 不出现在 $A(S)$ 中，因此可先对 $z'$ 求期望将其消去：
+\[
+\frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z_i)] = \frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{S \sim D^m}[\ell(A(S), z_i)] = \mathbb{E}_{S \sim D^m}[L_S(A(S))].
+\]
+
+现在处理第一项中的 $\mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S^{(i)}), z_i)]$。注意到 $(S^{(i)}, z_i)$ 实际上由 $m+1$ 个独立同分布于 $D$ 的样本组成（$S^{(i)}$ 包含 $z_1,\cdots,z_{i-1},z',z_{i+1},\cdots,z_m$，再加上 $z_i$），这与 $(S, z')$ 的分布完全相同。由对称性，对所有 $i$ 均有：
+\[
+\mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S^{(i)}), z_i)] = \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z')].
+\]
+
+将其代入右端第一项：
+\[
+\frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S^{(i)}), z_i)]
+= \frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z')]
+= \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z')].
+\]
+
+综合以上结果，右端可化为：
+\[
+\text{RHS} = \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z')] - \mathbb{E}_{S \sim D^m}[L_S(A(S))] = \mathbb{E}_{S \sim D^m}[L_D(A(S))] - \mathbb{E}_{S \sim D^m}[L_S(A(S))] = \text{LHS}.
+\]
+
+故原等式成立。
 \end{proof}
+
+如果上式右侧很小，则称$A$是一个稳定的算法（在训练集中更改单个样本不会导致显著变化）。
+
+\begin{definition}
+设 $\varepsilon: \mathbb{N} \to \mathbb{R}$ 为单调递减函数，如果对任意分布 $D$ 均成立
+\[
+\mathbb{E}_{S, z' \sim D^{m+1},\; i \sim U(m)} \bigl[ \ell(A(S^{(i)}, z_i)) - \ell(A(S), z_i) \bigr] \leq \epsilon(m)
+\]
+则称学习算法 $A$ 是速率为 $\varepsilon(m)$ 的单样本替换平均稳定的学习算法。
+\end{definition}
 
 上述定理和定义告诉我们，一个学习算法不会过拟合当且仅当其单样本替换平均稳定。当然，一个不会过拟合的学习算法并不一定就是优秀的学习算法（例如，算法$A$总是输出相同的假设）。一个实用的学习算法应当能够找到这样的预测器：一方面符合训练集（即具有较低的经验风险），另一方面又不过拟合。或者，一方面需符合训练集，另一方面又要保持单样本替换平均稳定。正如我们将看到的，RLM规则中的参数$\lambda$在适应训练集与保持稳定之间达到某种平衡。
 
