@@ -87,7 +87,7 @@ w = (2\lambda mI + A)^{-1}b.
 接下来考察右端。将右端的期望展开：
 \[
 \begin{align*}
-\mathbb{E}_{(S,z') \sim D^{m+1}, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)] \\
+& \mathbb{E}_{(S,z') \sim D^{m+1}, i \sim U(m)} [\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)] \\
 & = \frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S^{(i)}), z_i)] - \frac{1}{m}\sum_{i=1}^{m} \mathbb{E}_{(S,z') \sim D^{m+1}}[\ell(A(S), z_i)].
 \end{align*}
 \]
@@ -243,7 +243,7 @@ f_S(A(S^{(i)})) - f_S(A(S)) \leq \frac{\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)}{
 
 由$\beta \leq \lambda m / 2$有
 \[
-\|A(S^{(i)}) - A(S)\| \leq \frac{8\beta}{\lambda m} \left( \sqrt{\ell(A(S), z_i)} + \sqrt{\ell(A(S^{(i)}), z')} \right).
+\|A(S^{(i)}) - A(S)\| \leq \frac{\sqrt{8\beta}}{\lambda m} \left( \sqrt{\ell(A(S), z_i)} + \sqrt{\ell(A(S^{(i)}), z')} \right).
 \]
 
 从而有（使用$\beta \leq \lambda m / 2$，$(a+b)^2 \leq 3(a^2+b^2)$）
